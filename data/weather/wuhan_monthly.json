@@ -1,0 +1,22 @@
+{
+  "city": "武汉",
+  "city_en": "Wuhan",
+  "latitude": 30.58,
+  "longitude": 114.27,
+  "altitude": 23,
+  "source": "中国气象局历史数据（内嵌于 Demo v1.0）",
+  "months": [
+    { "month": 1, "name": "一月", "temp_avg": 4.0, "temp_max": 8.0, "temp_min": 1.0, "humidity": 77, "pm25_avg": 75, "wind_speed": 2.8, "solar_radiation": 80 },
+    { "month": 2, "name": "二月", "temp_avg": 6.0, "temp_max": 10.0, "temp_min": 3.0, "humidity": 79, "pm25_avg": 65, "wind_speed": 2.9, "solar_radiation": 95 },
+    { "month": 3, "name": "三月", "temp_avg": 11.0, "temp_max": 15.0, "temp_min": 8.0, "humidity": 80, "pm25_avg": 55, "wind_speed": 3.1, "solar_radiation": 125 },
+    { "month": 4, "name": "四月", "temp_avg": 18.0, "temp_max": 23.0, "temp_min": 14.0, "humidity": 78, "pm25_avg": 45, "wind_speed": 2.9, "solar_radiation": 155 },
+    { "month": 5, "name": "五月", "temp_avg": 23.0, "temp_max": 28.0, "temp_min": 19.0, "humidity": 76, "pm25_avg": 38, "wind_speed": 2.6, "solar_radiation": 175 },
+    { "month": 6, "name": "六月", "temp_avg": 27.0, "temp_max": 32.0, "temp_min": 24.0, "humidity": 83, "pm25_avg": 32, "wind_speed": 2.4, "solar_radiation": 165 },
+    { "month": 7, "name": "七月", "temp_avg": 29.0, "temp_max": 35.0, "temp_min": 26.0, "humidity": 81, "pm25_avg": 28, "wind_speed": 2.5, "solar_radiation": 185 },
+    { "month": 8, "name": "八月", "temp_avg": 29.0, "temp_max": 34.0, "temp_min": 25.0, "humidity": 79, "pm25_avg": 30, "wind_speed": 2.3, "solar_radiation": 180 },
+    { "month": 9, "name": "九月", "temp_avg": 24.0, "temp_max": 29.0, "temp_min": 20.0, "humidity": 80, "pm25_avg": 40, "wind_speed": 2.4, "solar_radiation": 145 },
+    { "month": 10, "name": "十月", "temp_avg": 18.0, "temp_max": 22.0, "temp_min": 14.0, "humidity": 78, "pm25_avg": 55, "wind_speed": 2.5, "solar_radiation": 120 },
+    { "month": 11, "name": "十一月", "temp_avg": 11.0, "temp_max": 15.0, "temp_min": 7.0, "humidity": 78, "pm25_avg": 68, "wind_speed": 2.7, "solar_radiation": 90 },
+    { "month": 12, "name": "十二月", "temp_avg": 5.0, "temp_max": 9.0, "temp_min": 2.0, "humidity": 76, "pm25_avg": 78, "wind_speed": 2.8, "solar_radiation": 75 }
+  ]
+}

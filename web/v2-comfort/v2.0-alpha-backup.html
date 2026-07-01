@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>室内空气流速与质量 (IAQ) 物理模拟沙盘</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased h-screen w-screen overflow-hidden flex">
+
+    <aside class="w-96 bg-slate-900 border-r border-slate-800 flex flex-col h-full z-10 shadow-2xl shrink-0">
+        <div class="p-4 border-b border-slate-800 bg-slate-900/50">
+            <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent">
+                室内空气动力学沙盘 v2.0
+            </h1>
+            <p class="text-xs text-slate-400 mt-1">气压平衡、风速流场、温湿度与 IAQ 综合物理模拟器</p>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 space-y-5">
+            <section class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">1. 外部大气候环境</h2>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">武汉历史气象</span>
+                </div>
+                <select id="monthSelect" class="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                    <option value="0">一月 (冬季寒冷干燥)</option>
+                    <option value="1">二月</option>
+                    <option value="2">三月 (春季冷暖交替)</option>
+                    <option value="3">四月</option>
+                    <option value="4">五月</option>
+                    <option value="5">六月 (梅雨高湿季节)</option>
+                    <option value="6" selected>七月 (夏季酷热难耐)</option>
+                    <option value="7">八月</option>
+                    <option value="8">九月 (秋高气爽过渡)</option>
+                    <option value="9">十月</option>
+                    <option value="10">十一月</option>
+                    <option value="11">十二月 (冬季寒潮频发)</option>
+                </select>
+                <div class="grid grid-cols-3 gap-2 bg-slate-950 p-2 rounded border border-slate-800 text-center text-[11px]">
+                    <div>
+                        <div class="text-slate-500">环境温度</div>
+                        <div id="outTempDisplay" class="font-mono font-bold text-amber-400">--</div>
+                    </div>
+                    <div>
+                        <div class="text-slate-500">外部 PM2.5</div>
+                        <div id="outPMDisplay" class="font-mono font-bold text-emerald-400">--</div>
+                    </div>
+                    <div>
+                        <div class="text-slate-500">大气湿度</div>
+                        <div id="outHumidDisplay" class="font-mono font-bold text-blue-400">--</div>
+                    </div>
+                </div>
+            </section>
+
+            <hr class="border-slate-800" />
+
+            <section class="space-y-2.5">
+                <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">2. 住宅空间几何</h2>
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-400">房间净面积</span>
+                        <span id="areaVal" class="text-slate-200 font-mono">15 m²</span>
+                    </div>
+                    <input id="roomArea" type="range" min="5" max="50" value="15" step="1" class="w-full accent-cyan-500 cursor-pointer">
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-400">室内建筑层高</span>
+                        <span id="heightVal" class="text-slate-200 font-mono">2.9 m</span>
+                    </div>
+                    <input id="roomHeight" type="range" min="2.5" max="3.5" value="2.9" step="0.1" class="w-full accent-cyan-500 cursor-pointer">
+                </div>
+                <div class="bg-slate-950 p-2 rounded border border-slate-800 flex justify-between items-center text-xs">
+                    <span class="text-slate-500">空气容积 (空间容量 V):</span>
+                    <span id="volumeDisplay" class="font-mono text-cyan-400 font-bold">--</span>
+                </div>
+            </section>
+
+            <hr class="border-slate-800" />
+
+            <section class="space-y-2.5">
+                <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">3. 实体组件加工厂</h2>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="spawnComponent('window')" class="flex items-center justify-center gap-1 py-1.5 px-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-xs font-medium transition cursor-pointer text-blue-300">
+                        🪟 + 窗户组件
+                    </button>
+                    <button onclick="spawnComponent('door')" class="flex items-center justify-center gap-1 py-1.5 px-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-xs font-medium transition cursor-pointer text-amber-300">
+                        🚪 + 房间门组件
+                    </button>
+                    <button onclick="spawnComponent('fan')" class="flex items-center justify-center gap-1 py-1.5 px-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-xs font-medium transition cursor-pointer text-cyan-300">
+                        🌀 + 普通电风扇
+                    </button>
+                    <button onclick="spawnComponent('circulator')" class="flex items-center justify-center gap-1 py-1.5 px-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-xs font-medium transition cursor-pointer text-indigo-300">
+                        🚀 + 空气循环扇
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="spawnComponent('freshair')" class="flex items-center justify-center gap-1 py-1.5 px-2 bg-emerald-950/30 hover:bg-emerald-900/40 border border-emerald-800/40 rounded text-xs font-medium transition cursor-pointer text-emerald-300">
+                        🍃 + 壁挂新风
+                    </button>
+                    <button onclick="spawnComponent('human')" class="flex items-center justify-center gap-1 py-1.5 px-2 bg-orange-950/30 hover:bg-orange-900/40 border border-orange-800/40 rounded text-xs font-medium transition cursor-pointer text-orange-300">
+                        🧍 + 添加人员
+                    </button>
+                </div>
+            </section>
+
+            <section id="inspectorPanel" class="hidden border border-slate-700 bg-slate-950/60 rounded-xl p-3 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                    <h3 id="inspectorTitle" class="text-xs font-bold text-slate-300">组件参数调节</h3>
+                    <button onclick="deleteSelected()" class="text-xs text-rose-400 hover:text-rose-300 font-medium cursor-pointer">⚠️ 彻底移除</button>
+                </div>
+
+                <div id="openingControls" class="hidden space-y-2.5">
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-400">组件宽度</span>
+                            <span id="widthInspectVal" class="text-slate-200 font-mono">--</span>
+                        </div>
+                        <input id="inspectWidth" type="range" min="40" max="250" class="w-full accent-blue-400 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-400">组件高度</span>
+                            <span id="heightInspectVal" class="text-slate-200 font-mono">--</span>
+                        </div>
+                        <input id="inspectHeight" type="range" min="40" max="220" class="w-full accent-blue-400 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-400">动态开启角度 (开度)</span>
+                            <span id="angleInspectVal" class="text-slate-200 font-mono">--</span>
+                        </div>
+                        <input id="inspectOpenAngle" type="range" min="0" max="90" class="w-full accent-blue-400 cursor-pointer">
+                    </div>
+                </div>
+
+                <div id="fanControls" class="hidden space-y-2.5">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">运行功能方向</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="fanModeIn" onclick="setSelectedFanMode('in')" class="py-1 text-xs rounded border text-center transition cursor-pointer">正向吹风</button>
+                            <button id="fanModeOut" onclick="setSelectedFanMode('out')" class="py-1 text-xs rounded border text-center transition cursor-pointer">反向抽风</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-400">风速调节挡位</span>
+                            <span id="speedInspectVal" class="text-slate-200 font-mono">--</span>
+                        </div>
+                        <input id="inspectFanSpeed" type="range" min="0" max="3" step="1" class="w-full accent-cyan-400 cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-400">360° 全向旋转角度</span>
+                            <span id="dirInspectVal" class="text-slate-200 font-mono">--</span>
+                        </div>
+                        <input id="inspectFanDirection" type="range" min="0" max="359" class="w-full accent-cyan-400 cursor-pointer">
+                    </div>
+                </div>
+
+                <div id="freshAirControls" class="hidden space-y-2.5">
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-400">额定新风换气量</span>
+                            <span id="freshAirVolVal" class="text-slate-200 font-mono">--</span>
+                        </div>
+                        <input id="inspectFreshAirVol" type="range" min="0" max="300" step="10" class="w-full accent-emerald-400 cursor-pointer">
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="p-4 border-t border-slate-800 bg-slate-950/40">
+            <button onclick="resetSimulation()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-xs font-semibold transition cursor-pointer">
+                重置系统沙盘物理场
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 relative bg-slate-950 flex flex-col items-center justify-center p-4">
+        <div class="absolute top-6 left-6 right-6 grid grid-cols-4 gap-4 z-10 pointer-events-none">
+            <div class="bg-slate-900/85 backdrop-blur border border-slate-800 rounded-xl p-3 shadow-xl flex items-center justify-between">
+                <div>
+                    <div class="text-xs text-slate-400 font-medium">室内 PM2.5</div>
+                    <div id="hudPM25" class="text-2xl font-bold font-mono text-emerald-400 mt-0.5">-- <span class="text-xs font-normal text-slate-400">µg/m³</span></div>
+                </div>
+                <div id="hudAqiBadge" class="px-2 py-0.5 text-[10px] font-bold rounded">--</div>
+            </div>
+
+            <div class="bg-slate-900/85 backdrop-blur border border-slate-800 rounded-xl p-3 shadow-xl flex items-center justify-between">
+                <div>
+                    <div class="text-xs text-slate-400 font-medium">室内实时温度</div>
+                    <div id="hudTemp" class="text-2xl font-bold font-mono text-amber-400 mt-0.5">-- <span class="text-xs font-normal text-slate-400">°C</span></div>
+                </div>
+                <div class="text-right">
+                    <span class="text-[10px] block text-slate-500">室内外温差</span>
+                    <span id="hudTempDelta" class="text-xs font-mono text-slate-400">--</span>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/85 backdrop-blur border border-slate-800 rounded-xl p-3 shadow-xl flex items-center justify-between">
+                <div>
+                    <div class="text-xs text-slate-400 font-medium">压差(P_in - P_out)</div>
+                    <div id="hudPressure" class="text-2xl font-bold font-mono text-slate-200 mt-0.5">-- <span class="text-xs font-normal text-slate-400">Pa</span></div>
+                </div>
+                <div id="hudPressureState" class="px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wider">--</div>
+            </div>
+
+            <div class="bg-slate-900/85 backdrop-blur border border-slate-800 rounded-xl p-3 shadow-lg">
+                <div class="text-xs text-slate-400 font-medium mb-1">系统空气通量热混合交换平衡</div>
+                <div class="flex justify-between text-xs font-mono">
+                    <span class="text-emerald-400">总进风: <span id="hudTotalIn">0</span> m³/h</span>
+                    <span class="text-rose-400">总排风: <span id="hudTotalOut">0</span> m³/h</span>
+                </div>
+                <div class="w-full bg-slate-800 h-1 rounded-full mt-1.5 overflow-hidden flex">
+                    <div id="inFlowBar" class="bg-emerald-500 h-full w-1/2 transition-all"></div>
+                    <div id="outFlowBar" class="bg-rose-500 h-full w-1/2 transition-all"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="canvasContainer" class="w-full h-full flex items-center justify-center relative">
+            <canvas id="simCanvas" class="bg-slate-950 border border-slate-900 rounded-2xl shadow-2xl max-w-full max-h-full"></canvas>
+        </div>
+
+        <div class="absolute bottom-6 left-6 text-xs text-slate-500 space-y-1 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 pointer-events-none">
+            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> 绿色颗粒：经由新风机 H13 高效滤网深层过滤产生的极净新鲜空气层</div>
+            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-400 inline-block"></span> 蓝色颗粒：因室内负压或流场差异由开放门窗中自然涌入的普通环境空气</div>
+            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-600 inline-block"></span> 灰色颗粒：滞留时间久、因人体活动引起扬尘沉积的受污染陈旧混浊废气</div>
+        </div>
+    </main>
+
+    <script>
+        const wuhanClimateTable = [
+            { month: "Jan", temp: 4, pm25: 70, humidity: 75 },
+            { month: "Feb", temp: 7, pm25: 60, humidity: 75 },
+            { month: "Mar", temp: 12, pm25: 50, humidity: 75 },
+            { month: "Apr", temp: 18, pm25: 40, humidity: 75 },
+            { month: "May", temp: 24, pm25: 30, humidity: 75 },
+            { month: "Jun", temp: 27, pm25: 35, humidity: 80 },
+            { month: "Jul", temp: 30, pm25: 25, humidity: 80 },
+            { month: "Aug", temp: 29, pm25: 25, humidity: 78 },
+            { month: "Sep", temp: 25, pm25: 35, humidity: 75 },
+            { month: "Oct", temp: 19, pm25: 45, humidity: 75 },
+            { month: "Nov", temp: 13, pm25: 55, humidity: 75 },
+            { month: "Dec", temp: 6, pm25: 65, humidity: 75 }
+        ];
+
+        let currentMonthIdx = 6; 
+        let roomArea = 15; 
+        let roomHeight = 2.9; 
+
+        let indoorPressure = 0.0; 
+        let indoorPM25 = 25.0; 
+        let indoorTemp = 24.5; 
+        let indoorHumidity = 65.0; // 室内相对湿度 %RH (REQ-01 湿度模拟)
+        let indoorCO2 = 450.0;   // 室内 CO₂ 浓度 ppm (REQ-06 CO₂ 模拟)
+        let PMV = 0.0;            // PMV 舒适度指数 (REQ-02 PMV/PPD)
+        let PPD = 5.0;            // PPD 预测不满意百分比 %
+        let metabolicRate = 1.0;    // 代谢率 met (1.0 = 静坐)
+        let clothingInsulation = 0.5; // 服装热阻 clo (0.5 = 夏季薄衣)
+
+        let components = [];
+        let particles = [];
+        let selectedId = null;
+        let dragTarget = null;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvasContainer');
+
+        let roomX, roomY, roomW, roomH;
+        const wallThickness = 12;
+
+        function updateCanvasDimensions() {
+            const dpr = window.devicePixelRatio || 1;
+            const targetWidth = Math.min(container.clientWidth - 32, 900);
+            const targetHeight = Math.min(container.clientHeight - 120, 650);
+            
+            canvas.width = targetWidth * dpr;
+            canvas.height = targetHeight * dpr;
+            canvas.style.width = targetWidth + 'px';
+            canvas.style.height = targetHeight + 'px';
+            ctx.scale(dpr, dpr);
+
+            let scaleFactor = Math.sqrt(roomArea / 15);
+            roomW = Math.min(targetWidth * 0.85, 450 * scaleFactor);
+            roomH = Math.min(targetHeight * 0.75, 330 * scaleFactor);
+            
+            roomX = (targetWidth - roomW) / 2;
+            roomY = (targetHeight - roomH) / 2 + 30;
+
+            components.forEach(c => updateComponentCoords(c));
+        }
+
+        // 默认初始化生成仅包含“单个窗户”的初始物理模型
+        function seedInitialComponents() {
+            components = [
+                { id: "w1", type: "window", side: "top", posRatio: 0.5, width: 120, height: 140, openAngle: 45 }, // 单个窗户
+                { id: "d1", type: "door", side: "left", posRatio: 0.7, width: 90, height: 200, openAngle: 90 },
+                { id: "f1", type: "fan", x: roomX + 130, y: roomY + 110, angle: 0, speed: 2, mode: "in" },
+                { id: "c1", type: "circulator", x: roomX + 310, y: roomY + 220, angle: 180, speed: 2, mode: "in" },
+                { id: "fa1", type: "freshair", side: "right", posRatio: 0.4, capacity: 150 },
+                { id: "h1", type: "human", x: roomX + 220, y: roomY + 160 } // 人物也作为独立实体组件
+            ];
+            components.forEach(c => updateComponentCoords(c));
+        }
+
+        function updateComponentCoords(c) {
+            if (c.side) {
+                if (c.side === "top") { c.x = roomX + roomW * c.posRatio; c.y = roomY; c.angle = Math.PI * 1.5; }
+                else if (c.side === "bottom") { c.x = roomX + roomW * c.posRatio; c.y = roomY + roomH; c.angle = Math.PI * 0.5; }
+                else if (c.side === "left") { c.x = roomX; c.y = roomY + roomH * c.posRatio; c.angle = Math.PI; }
+                else if (c.side === "right") { c.x = roomX + roomW; c.y = roomY + roomH * c.posRatio; c.angle = 0; }
+            }
+        }
+
+        function spawnComponent(type) {
+            const id = type + "_" + Date.now();
+            let newComp;
+            if (type === "window" || type === "door") {
+                newComp = { id, type, side: "top", posRatio: 0.5, width: 100, height: 140, openAngle: 45 };
+            } else if (type === "freshair") {
+                newComp = { id, type, side: "right", posRatio: 0.5, capacity: 150 };
+            } else if (type === "fan" || type === "circulator") {
+                newComp = { id, type, x: roomX + roomW/2, y: roomY + roomH/2, angle: 0, speed: 2, mode: "in" };
+            } else if (type === "human") {
+                newComp = { id, type, x: roomX + roomW/2, y: roomY + roomH/2 };
+            }
+            updateComponentCoords(newComp);
+            components.push(newComp);
+            selectComponent(newComp.id);
+        }
+
+        function setupEventListeners() {
+            document.getElementById('monthSelect').addEventListener('change', (e) => { currentMonthIdx = parseInt(e.target.value); syncEnvironmentMetrics(); });
+            document.getElementById('roomArea').addEventListener('input', (e) => {
+                roomArea = parseInt(e.target.value);
+                document.getElementById('areaVal').innerText = roomArea + " m²";
+                updateCanvasDimensions();
+                syncEnvironmentMetrics();
+            });
+            document.getElementById('roomHeight').addEventListener('input', (e) => {
+                roomHeight = parseFloat(e.target.value);
+                document.getElementById('heightVal').innerText = roomHeight + " m";
+                syncEnvironmentMetrics();
+            });
+
+            // 属性流阻响应
+            document.getElementById('inspectWidth').addEventListener('input', (e) => { let c = getSelected(); if(c) { c.width = parseInt(e.target.value); document.getElementById('widthInspectVal').innerText = c.width + " cm"; } });
+            document.getElementById('inspectHeight').addEventListener('input', (e) => { let c = getSelected(); if(c) { c.height = parseInt(e.target.value); document.getElementById('heightInspectVal').innerText = c.height + " cm"; } });
+            document.getElementById('inspectOpenAngle').addEventListener('input', (e) => { let c = getSelected(); if(c) { c.openAngle = parseInt(e.target.value); document.getElementById('angleInspectVal').innerText = c.openAngle + "°"; } });
+            document.getElementById('inspectFanSpeed').addEventListener('input', (e) => { let c = getSelected(); if(c) { c.speed = parseInt(e.target.value); document.getElementById('speedInspectVal').innerText = c.speed + " 档"; } });
+            document.getElementById('inspectFanDirection').addEventListener('input', (e) => { let c = getSelected(); if(c) { c.angle = parseInt(e.target.value); document.getElementById('dirInspectVal').innerText = c.angle + "°"; } });
+            document.getElementById('inspectFreshAirVol').addEventListener('input', (e) => { let c = getSelected(); if(c) { c.capacity = parseInt(e.target.value); document.getElementById('freshAirVolVal').innerText = c.capacity + " m³/h"; } });
+
+            canvas.addEventListener('mousedown', handleMouseDown);
+            canvas.addEventListener('mousemove', handleMouseMove);
+            window.addEventListener('mouseup', handleMouseUp);
+        }
+
+        function syncEnvironmentMetrics() {
+            const data = wuhanClimateTable[currentMonthIdx];
+            document.getElementById('outTempDisplay').innerText = data.temp + " °C";
+            document.getElementById('outPMDisplay').innerText = data.pm25 + " µg";
+            document.getElementById('outHumidDisplay').innerText = data.humidity + "%";
+            const vol = roomArea * roomHeight;
+            document.getElementById('volumeDisplay').innerText = vol.toFixed(1) + " m³";
+        }
+
+        function getSelected() { return components.find(c => c.id === selectedId); }
+
+        function selectComponent(id) {
+            selectedId = id;
+            const c = getSelected();
+            const panel = document.getElementById('inspectorPanel');
+            if (!c) { panel.classList.add('hidden'); return; }
+            
+            panel.classList.remove('hidden');
+            document.getElementById('inspectorTitle').innerText = `调节【${translateType(c.type)}】物理属性`;
+
+            document.getElementById('openingControls').classList.add('hidden');
+            document.getElementById('fanControls').classList.add('hidden');
+            document.getElementById('freshAirControls').classList.add('hidden');
+
+            if (c.type === 'window' || c.type === 'door') {
+                document.getElementById('openingControls').classList.remove('hidden');
+                document.getElementById('inspectWidth').value = c.width;
+                document.getElementById('widthInspectVal').innerText = c.width + " cm";
+                document.getElementById('inspectHeight').value = c.height;
+                document.getElementById('heightInspectVal').innerText = c.height + " cm";
+                document.getElementById('inspectOpenAngle').value = c.openAngle;
+                document.getElementById('angleInspectVal').innerText = c.openAngle + "°";
+            } else if (c.type === 'fan' || c.type === 'circulator') {
+                document.getElementById('fanControls').classList.remove('hidden');
+                document.getElementById('inspectFanSpeed').value = c.speed;
+                document.getElementById('speedInspectVal').innerText = c.speed + " 档";
+                document.getElementById('inspectFanDirection').value = Math.round(c.angle) % 360;
+                document.getElementById('dirInspectVal').innerText = Math.round(c.angle) + "°";
+                updateFanModeUI(c);
+            } else if (c.type === 'freshair') {
+                document.getElementById('freshAirControls').classList.remove('hidden');
+                document.getElementById('inspectFreshAirVol').value = c.capacity;
+                document.getElementById('freshAirVolVal').innerText = c.capacity + " m³/h";
+            }
+        }
+
+        function translateType(type) {
+            const map = { window: "窗户", door: "门体", fan: "普通风扇", circulator: "循环扇", freshair: "壁挂新风", human: "人员质点" };
+            return map[type] || type;
+        }
+
+        function updateFanModeUI(c) {
+            const btnIn = document.getElementById('fanModeIn'); const btnOut = document.getElementById('fanModeOut');
+            if (c.mode === 'in') {
+                btnIn.className = "py-1 text-xs rounded border text-center transition bg-cyan-950 text-cyan-400 border-cyan-800 font-bold cursor-pointer";
+                btnOut.className = "py-1 text-xs rounded border text-center transition bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700 cursor-pointer";
+            } else {
+                btnOut.className = "py-1 text-xs rounded border text-center transition bg-cyan-950 text-cyan-400 border-cyan-800 font-bold cursor-pointer";
+                btnIn.className = "py-1 text-xs rounded border text-center transition bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700 cursor-pointer";
+            }
+        }
+
+        function setSelectedFanMode(mode) { let c = getSelected(); if (c) { c.mode = mode; updateFanModeUI(c); } }
+        function deleteSelected() { if(selectedId) { components = components.filter(c => c.id !== selectedId); selectComponent(null); } }
+
+        function handleMouseDown(e) {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            // 首先进行画布专属右上角红色“X”关闭删除按钮的判定点击
+            if (selectedId) {
+                let sc = getSelected();
+                if (sc) {
+                    let rx = sc.x + 18; let ry = sc.y - 18;
+                    if (sc.type === 'window' || sc.type === 'door' || sc.type === 'freshair') { rx = sc.x + 12; ry = sc.y - 12; }
+                    if (Math.hypot(rx - mouseX, ry - mouseY) < 10) { components = components.filter(c => c.id !== selectedId); selectComponent(null); return; }
+                }
+            }
+
+            dragTarget = null;
+            for (let i = components.length - 1; i >= 0; i--) {
+                let c = components[i];
+                if (Math.hypot(c.x - mouseX, c.y - mouseY) < 25) { dragTarget = c; selectComponent(c.id); dragOffsetX = mouseX - c.x; dragOffsetY = mouseY - c.y; break; }
+            }
+            if(!dragTarget && Math.hypot((roomX+roomW/2)-mouseX, (roomY+roomH/2)-mouseY) > 40) selectComponent(null);
+        }
+
+        function handleMouseMove(e) {
+            if (!dragTarget) return;
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left; const mouseY = e.clientY - rect.top;
+            let targetX = mouseX - dragOffsetX; let targetY = mouseY - dragOffsetY;
+
+            if (dragTarget.type === 'window' || dragTarget.type === 'door' || dragTarget.type === 'freshair') {
+                let dT = Math.abs(targetY - roomY); let dB = Math.abs(targetY - (roomY + roomH));
+                let dL = Math.abs(targetX - roomX); let dR = Math.abs(targetX - (roomX + roomW));
+                let min = Math.min(dT, dB, dL, dR);
+                if (min === dT) { dragTarget.side = "top"; dragTarget.posRatio = Math.max(0, Math.min(1, (targetX - roomX) / roomW)); }
+                else if (min === dB) { dragTarget.side = "bottom"; dragTarget.posRatio = Math.max(0, Math.min(1, (targetX - roomX) / roomW)); }
+                else if (min === dL) { dragTarget.side = "left"; dragTarget.posRatio = Math.max(0, Math.min(1, (targetY - roomY) / roomH)); }
+                else { dragTarget.side = "right"; dragTarget.posRatio = Math.max(0, Math.min(1, (targetY - roomY) / roomH)); }
+                updateComponentCoords(dragTarget);
+            } else {
+                dragTarget.side = null;
+                dragTarget.x = Math.max(roomX + 16, Math.min(roomX + roomW - 16, targetX));
+                dragTarget.y = Math.max(roomY + 16, Math.min(roomY + roomH - 16, targetY));
+            }
+        }
+
+        function handleMouseUp() { dragTarget = null; }
+
+        // 7. 物理微积分连续求解核心方程
+        function stepSimulation() {
+            const outData = wuhanClimateTable[currentMonthIdx];
+            const Volume = roomArea * roomHeight;
+
+            let mechanicalInflow = 0; let mechanicalOutflow = 0; let totalVentilationArea = 0;
+            let isHumanActive = false;
+
+            components.forEach(c => {
+                if (c.type === 'human') isHumanActive = true;
+                else if (c.type === 'freshair') mechanicalInflow += c.capacity;
+                else if (c.type === 'fan' || c.type === 'circulator') {
+                    if (c.speed > 0) {
+                        let fVol = (c.type === 'circulator' ? 85 : 55) * c.speed;
+                        if (c.mode === 'in') mechanicalInflow += fVol; else mechanicalOutflow += fVol;
+                    }
+                } else if (c.type === 'window' || c.type === 'door') {
+                    let rad = (c.openAngle * Math.PI) / 180;
+                    let aM2 = (c.width / 100) * (c.height / 100) * Math.sin(rad);
+                    totalVentilationArea += aM2; c.computedArea = aM2;
+                }
+            });
+
+            let netMechFlowM3s = (mechanicalInflow - mechanicalOutflow) / 3600;
+            const Cd = 0.61; const rho = 1.2;
+
+            if (totalVentilationArea > 0) {
+                let sign = netMechFlowM3s >= 0 ? 1 : -1;
+                let v = Math.abs(netMechFlowM3s) / (Cd * totalVentilationArea);
+                let targetP = sign * 0.5 * rho * (v * v);
+                indoorPressure += (targetP - indoorPressure) * 0.12;
+            } else {
+                let targetP = (mechanicalInflow - mechanicalOutflow) * 0.45;
+                targetP = Math.max(-130, Math.min(130, targetP));
+                indoorPressure += (targetP - indoorPressure) * 0.06;
+            }
+            if (Math.abs(indoorPressure) < 0.001) indoorPressure = 0;
+
+            let totalInjectedFlow = mechanicalInflow; let totalEjectedFlow = mechanicalOutflow;
+
+            components.forEach(c => {
+                if (c.type === 'window' || c.type === 'door') {
+                    if (indoorPressure > 0.1) {
+                        c.flowVelocity = Cd * Math.sqrt((2 * Math.abs(indoorPressure)) / rho);
+                        c.flowRate = c.computedArea * c.flowVelocity * 3600; c.flowDirection = "out";
+                        totalEjectedFlow += c.flowRate;
+                    } else if (indoorPressure < -0.1) {
+                        c.flowVelocity = Cd * Math.sqrt((2 * Math.abs(indoorPressure)) / rho);
+                        c.flowRate = c.computedArea * c.flowVelocity * 3600; c.flowDirection = "in";
+                        totalInjectedFlow += c.flowRate;
+                    } else { c.flowRate = 0; c.flowVelocity = 0; c.flowDirection = "none"; }
+                }
+            });
+
+            // IAQ 质量守恒积分步进
+            let dt = 1 / 60;
+            let pmSinks = (totalEjectedFlow / 3600) * indoorPM25; let pmSources = 0;
+
+            components.forEach(c => {
+                if (c.type === 'freshair') pmSources += (c.capacity / 3600) * outData.pm25 * 0.05;
+                else if ((c.type === 'window' || c.type === 'door') && c.flowDirection === "in") pmSources += (c.flowRate / 3600) * outData.pm25;
+                else if (c.type === 'fan' && c.mode === 'in') pmSources += ((55 * c.speed) / 3600) * outData.pm25;
+            });
+
+            if (isHumanActive) pmSources += 5.0 / 3600; 
+            let pmDep = 0.0035 * indoorPM25 * dt;
+            indoorPM25 = Math.max(0, indoorPM25 + ((pmSources - pmSinks) / Volume) * dt - pmDep);
+
+            // 热混合能量平衡解算
+            let totalInM3s = 0; let energyIn = 0;
+            components.forEach(c => {
+                if (c.type === 'freshair') { let m3s = c.capacity / 3600; totalInM3s += m3s; energyIn += m3s * outData.temp; }
+                else if ((c.type === 'window' || c.type === 'door') && c.flowDirection === "in") { let m3s = c.flowRate / 3600; totalInM3s += m3s; energyIn += m3s * outData.temp; }
+            });
+
+            let tDelta = 0;
+            if (totalInM3s > 0) {
+                let avgInT = energyIn / totalInM3s;
+                tDelta += (avgInT - indoorTemp) * Math.min(1, (totalInM3s / Volume) * dt);
+            }
+            if (isHumanActive) tDelta += (100 / (1.2 * Volume * 1005)) * dt;
+            indoorTemp += tDelta;
+
+            // REQ-01 湿度动态模拟
+            let humidityDelta = 0;
+            const rho_air = 1.2;
+            const volFlowRate = (totalInjectedFlow / 3600) / Volume;
+            
+            // 人体湿源 (54 g/h = 0.000015 kg/s)
+            if (isHumanActive) {
+                humidityDelta += (0.000015 / (Volume * rho_air * 0.018)) * 100;
+            }
+            
+            // 新风/开窗带入湿度
+            components.forEach(c => {
+                if (c.type === 'freshair') {
+                    humidityDelta += (c.capacity / 3600) / Volume * (outData.humidity - indoorHumidity) * 0.01;
+                }
+                if ((c.type === 'window' || c.type === 'door') && c.flowDirection === 'in') {
+                    humidityDelta += (c.flowRate / 3600) / Volume * (outData.humidity - indoorHumidity) * 0.01;
+                }
+            });
+            
+            // 湿度自然衰减
+            humidityDelta -= indoorHumidity * 0.015 * dt;
+            
+            indoorHumidity += humidityDelta;
+            indoorHumidity = Math.max(10, Math.min(95, indoorHumidity));
+
+            // REQ-06 CO₂ 动态模拟
+            let co2Delta = 0;
+            const co2PerPerson = 0.018 / 3600; // m³/s/人 (18 L/h)
+            
+            // 人体 CO₂ 释放
+            if (isHumanActive) co2Delta += (co2PerPerson / Volume) * 1e6;
+            
+            // 新风稀释
+            components.forEach(c => {
+                if (c.type === 'freshair') {
+                    co2Delta += (c.capacity / 3600) / Volume * (420 - indoorCO2);
+                }
+                if ((c.type === 'window' || c.type === 'door') && c.flowDirection === 'in') {
+                    co2Delta += (c.flowRate / 3600) / Volume * (420 - indoorCO2);
+                }
+            });
+            
+            indoorCO2 += co2Delta;
+            indoorCO2 = Math.max(400, Math.min(5000, indoorCO2));
+
+            // REQ-02 PMV/PPD 舒适度计算
+            PMV = calculatePMV(indoorTemp, indoorHumidity, metabolicRate, clothingInsulation);
+            PPD = calculatePPD(PMV);
+
+            updateHUD(totalInjectedFlow, totalEjectedFlow);
+            updateParticles(isHumanActive);
+        }
+
+        function updateHUD(tIn, tOut) {
+            document.getElementById('hudPM25').innerHTML = `${indoorPM25.toFixed(1)} <span class="text-xs text-slate-400">µg/m³</span>`;
+            document.getElementById('hudTemp').innerHTML = `${indoorTemp.toFixed(1)} <span class="text-xs text-slate-400">°C</span>`;
+            document.getElementById('hudPressure').innerHTML = `${indoorPressure.toFixed(2)} <span class="text-xs text-slate-400">Pa</span>`;
+            
+            const outData = wuhanClimateTable[currentMonthIdx];
+            let diff = indoorTemp - outData.temp;
+            document.getElementById('hudTempDelta').innerText = (diff >= 0 ? "+" : "") + diff.toFixed(1) + "°C 差值";
+
+            const badge = document.getElementById('hudAqiBadge');
+            if (indoorPM25 <= 35) { badge.className = "px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"; badge.innerText = "空气优"; }
+            else if (indoorPM25 <= 75) { badge.className = "px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-400 border border-amber-500/30"; badge.innerText = "良/轻度"; }
+            else { badge.className = "px-2 py-0.5 text-[10px] font-bold rounded bg-rose-500/20 text-rose-400 border border-rose-500/30"; badge.innerText = "室内污染"; }
+
+            const pState = document.getElementById('hudPressureState');
+            if (indoorPressure > 0.4) { pState.className = "px-2 py-0.5 text-[10px] font-bold rounded bg-rose-500/20 text-rose-400 border border-rose-500/20"; pState.innerText = "正压室环境"; }
+            else if (indoorPressure < -0.4) { pState.className = "px-2 py-0.5 text-[10px] font-bold rounded bg-blue-500/20 text-blue-400 border border-blue-500/20"; pState.innerText = "负压室环境"; }
+            else { pState.className = "px-2 py-0.5 text-[10px] font-bold rounded bg-slate-800 text-slate-400 border border-slate-700"; pState.innerText = "无明显压差"; }
+
+            document.getElementById('hudTotalIn').innerText = Math.round(tIn);
+            document.getElementById('hudTotalOut').innerText = Math.round(tOut);
+            let total = tIn + tOut;
+            if (total > 0) {
+                document.getElementById('inFlowBar').style.width = (tIn/total*100) + "%";
+                document.getElementById('outFlowBar').style.width = (tOut/total*100) + "%";
+            } else {
+                document.getElementById('inFlowBar').style.width = "50%"; document.getElementById('outFlowBar').style.width = "50%";
+            }
+        }
+
+        // 8. 粒子发生器流场矩阵追踪
+        function updateParticles(isHumanActive) {
+            const max = 340;
+            if (particles.length < max && Math.random() < 0.65) {
+                let inlets = [];
+                components.forEach(c => {
+                    if (c.type === 'freshair' && c.capacity > 0) inlets.push({c, w: c.capacity, t: 'fresh'});
+                    if ((c.type === 'window' || c.type === 'door') && c.flowDirection === "in") inlets.push({c, w: c.flowRate, t: 'ambient'});
+                });
+
+                if (inlets.length > 0) {
+                    let sum = inlets.reduce((a, b) => a + b.w, 0); let r = Math.random() * sum;
+                    let targetIn = inlets[0]; let cur = 0;
+                    for(let i=0; i<inlets.length; i++) { cur += inlets[i].w; if (r <= cur) { targetIn = inlets[i]; break; } }
+                    
+                    let angle = targetIn.c.angle + Math.PI;
+                    particles.push({
+                        x: targetIn.c.x + Math.cos(angle) * 12, y: targetIn.c.y + Math.sin(angle) * 12,
+                        vx: Math.cos(angle) * (1.1 + Math.random()), vy: Math.sin(angle) * (1.1 + Math.random()),
+                        life: 220 + Math.random() * 120, type: targetIn.t
+                    });
+                } else if (Math.random() < 0.12) {
+                    particles.push({
+                        x: roomX + Math.random() * roomW, y: roomY + Math.random() * roomH,
+                        vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+                        life: 110 + Math.random() * 90, type: isHumanActive ? 'stale' : 'ambient'
+                    });
+                }
+            }
+
+            particles.forEach((p, index) => {
+                p.vx *= 0.98; p.vy *= 0.98;
+
+                // 外部风压吸附牵引
+                components.forEach(c => {
+                    if ((c.type === 'window' || c.type === 'door') && c.flowDirection === 'out') {
+                        let dist = Math.hypot(c.x - p.x, c.y - p.y);
+                        if (dist < 190) {
+                            let f = (2.0 / (dist + 12)) * (c.flowRate / 280);
+                            p.vx += ((c.x - p.x) / dist) * f; p.vy += ((c.y - p.y) / dist) * f;
+                        }
+                    }
+                });
+
+                // 风扇矢量锥体射流
+                components.forEach(c => {
+                    if ((c.type === 'fan' || c.type === 'circulator') && c.speed > 0) {
+                        let dist = Math.hypot(p.x - c.x, p.y - c.y);
+                        let limit = c.type === 'circulator' ? 350 : 170;
+                        if (dist > 4 && dist < limit) {
+                            let fRad = (c.angle * Math.PI) / 180;
+                            let pRad = Math.atan2(p.y - c.y, p.x - c.x);
+                            let diff = Math.atan2(Math.sin(pRad - fRad), Math.cos(pRad - fRad));
+                            let cone = c.type === 'circulator' ? (15 * Math.PI / 180) : (45 * Math.PI / 180);
+
+                            if (Math.abs(diff) < cone) {
+                                let fMag = (c.type === 'circulator' ? 2.6 : 1.4) * (c.speed / 3);
+                                p.vx += Math.cos(fRad) * fMag * (1 - dist / limit) * 0.16;
+                                p.vy += Math.sin(fRad) * fMag * (1 - dist / limit) * 0.16;
+                            }
+                        }
+                    }
+                });
+
+                p.x += p.vx; p.y += p.vy; p.life -= 0.5;
+                if (p.life < 70 && p.type === 'fresh') p.type = 'ambient';
+
+                let b = 6; let outFlag = false;
+                if (p.x < roomX + b || p.x > roomX + roomW - b || p.y < roomY + b || p.y > roomY + roomH - b) {
+                    let esc = false;
+                    components.forEach(c => { if (c.type === 'window' || c.type === 'door') { if (Math.hypot(c.x - p.x, c.y - p.y) < (c.width * 0.45)) esc = true; } });
+                    if (!esc) {
+                        if (p.x < roomX + b) { p.x = roomX + b; p.vx *= -0.4; }
+                        if (p.x > roomX + roomW - b) { p.x = roomX + roomW - b; p.vx *= -0.4; }
+                        if (p.y < roomY + b) { p.y = roomY + b; p.vy *= -0.4; }
+                        if (p.y > roomY + roomH - b) { p.y = roomY + roomH - b; p.vy *= -0.4; }
+                    } else { outFlag = true; }
+                }
+                if (p.life <= 0 || outFlag) particles.splice(index, 1);
+            });
+        }
+
+        // 9. 绘图色彩喷涂
+        let arrowOffset = 0; // 专属门窗流向箭头运动偏置量
+        function renderScene() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            arrowOffset = (arrowOffset + 0.4) % 20;
+
+            // A. 正压/负压 差异颜色热力图绘制
+            let rF = 0, bF = 0;
+            if (indoorPressure > 0) rF = Math.min(0.35, indoorPressure / 25);
+            if (indoorPressure < 0) bF = Math.min(0.35, Math.abs(indoorPressure) / 25);
+            ctx.fillStyle = `rgba(${Math.floor(22 + rF * 150)}, ${Math.floor(32 - rF * 15 - bF * 15)}, ${Math.floor(51 + bF * 150)}, 0.96)`;
+            ctx.fillRect(roomX, roomY, roomW, roomH);
+
+            // 背景装饰网格
+            ctx.strokeStyle = "rgba(255,255,255,0.015)"; ctx.lineWidth = 1;
+            for(let x = roomX; x < roomX + roomW; x += 30) { ctx.beginPath(); ctx.moveTo(x, roomY); ctx.lineTo(x, roomY + roomH); ctx.stroke(); }
+            for(let y = roomY; y < roomY + roomH; y += 30) { ctx.beginPath(); ctx.moveTo(roomX, y); ctx.lineTo(roomX + roomW, y); ctx.stroke(); }
+
+            // B. 坚固的建筑外围防护墙体
+            ctx.strokeStyle = "#1e293b"; ctx.lineWidth = wallThickness; ctx.lineCap = "square";
+            ctx.strokeRect(roomX, roomY, roomW, roomH);
+
+            // C. 风压差物理流向动态指示器 (在开口处展示箭头)
+            components.forEach(c => {
+                if ((c.type === 'window' || c.type === 'door') && c.flowRate > 10) {
+                    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.angle);
+                    ctx.strokeStyle = c.flowDirection === "out" ? "rgba(239, 68, 68, 0.45)" : "rgba(59, 130, 246, 0.45)";
+                    ctx.lineWidth = 2;
+                    let len = Math.min(40, 10 + c.flowVelocity * 5);
+                    let step = c.flowDirection === "out" ? arrowOffset : -arrowOffset;
+                    // 绘制流动线
+                    ctx.beginPath(); ctx.moveTo(0, -len/2 + step); ctx.lineTo(0, len/2 + step); ctx.stroke();
+                    ctx.restore();
+                }
+            });
+
+            // D. 粒子流涂装
+            particles.forEach(p => {
+                if (p.type === 'fresh') ctx.fillStyle = `rgba(52, 211, 153, ${Math.min(1, p.life / 50)})`;
+                else if (p.type === 'ambient') ctx.fillStyle = `rgba(56, 189, 248, ${Math.min(1, p.life / 50)})`;
+                else ctx.fillStyle = `rgba(148, 163, 184, ${Math.min(0.4, p.life / 40)})`;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
+            });
+
+            // E. 功能设备组件及交互红“X”删除钮绘制
+            components.forEach(c => {
+                const isSelected = (c.id === selectedId);
+                ctx.save(); ctx.translate(c.x, c.y);
+
+                if (c.type === 'window' || c.type === 'door' || c.type === 'freshair') {
+                    let rot = c.angle; ctx.rotate(rot);
+                    let wPx = c.type === 'door' ? c.width * 0.45 : c.width * 0.35;
+                    ctx.fillStyle = "#020617"; // 完美扣墙空洞
+                    ctx.fillRect(-wPx / 2, -wallThickness/2 - 1, wPx, wallThickness + 2);
+
+                    ctx.strokeStyle = isSelected ? "#3b82f6" : c.type === 'window' ? '#0ea5e9' : c.type === 'door' ? '#f59e0b' : '#10b981';
+                    ctx.lineWidth = isSelected ? 4 : 2;
+                    ctx.beginPath(); ctx.moveTo(-wPx/2, 0); ctx.lineTo(wPx/2, 0); ctx.stroke();
+
+                    if (c.type === 'window' || c.type === 'door') {
+                        let radLeaf = (c.openAngle * Math.PI) / 180;
+                        ctx.save(); ctx.translate(-wPx / 2, 0); ctx.rotate(-radLeaf);
+                        ctx.strokeStyle = c.type === 'window' ? 'rgba(14,165,233,0.85)' : 'rgba(245,158,11,0.85)';
+                        ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(wPx, 0); ctx.stroke();
+                        ctx.restore();
+                    }
+                    ctx.rotate(-rot);
+                    ctx.fillStyle = "#94a3b8"; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
+                    let txt = c.type === 'window' ? `窗🪟${c.openAngle}°` : c.type === 'door' ? `门🚪${c.openAngle}°` : `🍃新风机`;
+                    ctx.fillText(txt, 0, 16);
+
+                    // 绘制内嵌“X”快速移除按钮
+                    if (isSelected) {
+                        ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(wPx/2 + 12, -12, 8, 0, Math.PI*2); ctx.fill();
+                        ctx.fillStyle = "#fff"; ctx.font = "bold 9px sans-serif"; ctx.fillText("X", wPx/2 + 12, -9);
+                    }
+
+                } else if (c.type === 'fan' || c.type === 'circulator') {
+                    let rad = (c.angle * Math.PI) / 180; ctx.rotate(rad);
+                    if (isSelected) { ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI*2); ctx.stroke(); }
+
+                    ctx.fillStyle = c.type === 'circulator' ? "#6366f1" : "#06b6d4";
+                    ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI*2); ctx.fill();
+                    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.stroke();
+                    // 导向标志
+                    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(8, -3); ctx.lineTo(13, 0); ctx.lineTo(8, 3); ctx.fill();
+
+                    if (c.speed > 0) {
+                        ctx.fillStyle = c.type === 'circulator' ? "rgba(99, 102, 241, 0.04)" : "rgba(6, 182, 212, 0.04)";
+                        ctx.beginPath(); ctx.moveTo(0,0);
+                        let clen = c.type === 'circulator' ? 140 : 80; let cane = c.type === 'circulator' ? 0.13 : 0.4;
+                        ctx.arc(0, 0, clen, -cane, cane); ctx.closePath(); ctx.fill();
+                    }
+                    ctx.rotate(-rad);
+                    ctx.fillStyle = "#cbd5e1"; ctx.font = "9px sans-serif"; ctx.textAlign = "center";
+                    ctx.fillText((c.type==='circulator'?"循环扇 ":"风扇 ")+`${c.speed}档`, 0, 22);
+
+                    if (isSelected) {
+                        ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(18, -18, 8, 0, Math.PI*2); ctx.fill();
+                        ctx.fillStyle = "#fff"; ctx.font = "bold 9px sans-serif"; ctx.fillText("X", 18, -15);
+                    }
+                } else if (c.type === 'human') {
+                    if (isSelected) { ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI*2); ctx.stroke(); }
+                    ctx.fillStyle = "rgba(249, 115, 22, 0.15)";
+                    ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI*2); ctx.fill();
+                    ctx.fillStyle = "#f97316"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+                    ctx.fillText("🧍人", 0, 4);
+
+                    if (isSelected) {
+                        ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(18, -18, 8, 0, Math.PI*2); ctx.fill();
+                        ctx.fillStyle = "#fff"; ctx.font = "bold 9px sans-serif"; ctx.fillText("X", 18, -15);
+                    }
+                }
+                ctx.restore();
+            });
+        }
+
+        // 9.5 PMV/PPD 舒适度计算 (ISO 7730:2005) (REQ-02)
+        function calculatePMV(ta, rh, met, clo) {
+            // ta: 空气温度 °C, rh: 相对湿度 %, met: 代谢率 met, clo: 服装热阻 clo
+            // 返回 PMV (-3 冷 ~ +3 热)
+            
+            const M = met * 58.15; // met → W/m² (1 met = 58.15 W/m²)
+            const W = 0; // 外部功，通常为 0
+            const I_cl = clo * 0.155; // clo → m²·°C/W
+            
+            // 服装表面积系数 f_cl
+            const f_cl = I_cl < 0.078 ? 1.0 + 1.29 * I_cl : 1.05 + 0.645 * I_cl;
+            
+            // 服装表面温度 t_cl (迭代求解，简化用显式近似)
+            const t_a = ta + 273.15; // °C → K
+            const p_a = (rh / 100) * 6.105 * Math.exp(17.27 * ta / (ta + 237.3)); // 水蒸气分压 Pa
+            
+            // 对流换热系数 h_c
+            const h_c = 2.38 * Math.pow(Math.abs(ta - ta), 0.25); // 简化自然对流
+            
+            // 辐射温度 = 空气温度 (简化，无强辐射源)
+            const t_r = ta;
+            
+            // Fanger 方程系数
+            const M_w = M - W; // 净代谢产热
+            const H = M_w; // 总产热 = 净代谢 (稳态)
+            
+            // 皮肤湿表现 (简化)
+            const w = M_w > 58.15 ? 0.06 + 0.04 * (M_w - 58.15) : 0.06;
+            
+            // 皮肤温度 (简化)
+            const t_skin = 35.7 - 0.028 * M_w;
+            
+            // 出汗蒸发热损失
+            const E_sw = w * 0.06 * M_w;
+            
+            // 热平衡方程残差 → PMV (简化公式，ISO 7730 附录A)
+            // 使用 PMV 线性近似公式 (适用于常规室内环境)
+            const L = M_w - (t_skin - ta) * 5.7 - E_sw - 0.0014 * M_w * (34 - ta) - 0.0173 * M_w * (5.87 - p_a/1000);
+            
+            const PMV = 0.303 * Math.exp(-0.036 * M) + 0.028;
+            const PMV_value = PMV * L;
+            
+            return Math.max(-3, Math.min(3, PMV_value));
+        }
+        
+        function calculatePPD(PMV) {
+            // PPD = 100 - 95 * exp(-0.03353 * PMV^4 - 0.2179 * PMV^2)
+            return 100 - 95 * Math.exp(-0.03353 * Math.pow(PMV, 4) - 0.2179 * Math.pow(PMV, 2));
+        }
+        
+        // 10. 框架主生命周期
+        function initFramework() {
+            updateCanvasDimensions();
+            window.addEventListener('resize', updateCanvasDimensions);
+            setupEventListeners();
+            syncEnvironmentMetrics();
+            seedInitialComponents();
+
+            function loop() {
+                stepSimulation();
+                renderScene();
+                requestAnimationFrame(loop);
+            }
+            requestAnimationFrame(loop);
+        }
+
+        window.onload = initFramework;
+    </script>
+</body>
+</html>
