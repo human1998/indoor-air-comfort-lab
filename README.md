@@ -13,7 +13,8 @@ Reason:
 
 ## Current Entry Points
 
-- Active app: `web/latest/v2.0-alpha.html`
+- GitHub Pages entry: `index.html`
+- Current source snapshot: `web/latest/v2.0-alpha.html`
 - Main rules for AI tools: `AGENT.md`
 - Collaboration rules for Codex and WorkBuddy: `docs/AI-COLLABORATION.md`
 - Repository structure map: `docs/REPO-STRUCTURE.md`
@@ -24,6 +25,7 @@ Reason:
 ```text
 .
 ├── AGENT.md
+├── index.html
 ├── README.md
 ├── archive/
 │   ├── legacy-docs/
@@ -47,7 +49,8 @@ Reason:
 
 ## What Goes Where
 
-- `web/latest/`: current runnable HTML file. Any active feature work should land here first.
+- `index.html`: GitHub Pages published HTML. Any delivered app version must be available here.
+- `web/latest/`: current source snapshot copied from or synchronized with `index.html`.
 - `web/v2-comfort/`: historical active-line versions and backups related to the current generation.
 - `scripts/build/`: one-off build or patch scripts that transform or extend HTML versions.
 - `scripts/validation/`: validation and model-check scripts such as PMV verification.
@@ -64,10 +67,10 @@ Detailed placement rules are in `docs/REPO-STRUCTURE.md`.
 ## Working Rules
 
 1. Read `AGENT.md` before editing anything substantial.
-2. If the task touches the current app, inspect `web/latest/v2.0-alpha.html` first.
+2. If the task touches the current app, inspect `index.html` first, then compare `web/latest/v2.0-alpha.html` if needed.
 3. If the task overlaps recent work, read the latest related files in `dev-logs/` and `dev-plans/`.
 4. New scripts should go into `scripts/build/` or `scripts/validation/`, not the project root.
-5. New inactive experiments should go into `archive/`, not the project root.
+5. Future HTML deliveries for GitHub Pages should update root `index.html`; inactive experiments should go into `archive/`, not the project root.
 
 ## Notes For GitHub
 

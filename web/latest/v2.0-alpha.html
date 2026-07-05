@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes">
     <!--
   项目：人体舒适度与空间空气质量·温湿度评估模型
-  版本：v2.7.1 (可视性修复：房间对比度 + 网格 + 墙体 + HUD 重叠)
-  日期：2026-07-01
-  功能：室外风+PM可视化·风压通风增强·多粒径颗粒物(PM1.0/2.5/10) + 沉降热力图 + 再悬浮 + 湿度/CO₂/PMV-PPD + 风扇摇头 + 24h时间 + 动态建议 + 场景预设库(8个) + 综合舒适度 + TVOC/新鲜度 + 移动端
-  物理模型：风压Bernoulli + TVOC质量守恒 + Stokes 多粒径沉降 + 再悬浮 + Fanger PMV (ISO 7730:2005) + CO₂ 质量守恒 + 热湿耦合 + 昼夜温湿曲线
+  版本：v3.0 → v4.0-alpha (游戏模式MVP)
+  日期：2026-07-02
+  功能：室外风+PM可视化 · 风压通风 · 多粒径PM · 沉降热力图 · 湿度/CO₂/TVOC · PMV/PPD · 风扇摇头 · 24h时间 · 动态建议 · 场景预设 · 舒适度 · TVOC · 移动端 · 墙体热传导 · 空调 · 热压效应 · 自然渗透 · 温差流速 · 🎮游戏模式
+  功能：室外风+PM可视化·风压通风增强·多粒径颗粒物(PM1.0/2.5/10) + 沉降热力图 + 再悬浮 + 湿度/CO₂/PMV-PPD + 风扇摇头 + 24h时间 + 动态建议 + 场景预设库(8个) + 综合舒适度 + TVOC/新鲜度 + 移动端 + 粒子密度控制 + 图层开关 + 湿度CO₂粒子 + 多人CO₂累积预测 + 室外气象开窗建议 + CO₂趋势分析 + 摇头周期滑块 + 参数统一常量区 + 墙体热传导 + 空调组件 + 热压效应(Stack Effect)
+  物理模型：风压Bernoulli + 热压效应(Stack Effect) + 墙体热传导(U-value) + TVOC质量守恒 + Stokes 多粒径沉降 + 再悬浮 + Fanger PMV (ISO 7730:2005) + CO₂ 质量守恒 + 热湿耦合 + 昼夜温湿曲线 + 空调制冷/制热/自动
 -->
-    <title>室内空气动力学沙盘 v2.7 — 室外风·TVOC·新鲜度·颗粒物·舒适度</title>
+    <title>室内空气动力学沙盘 v3.0 — 墙体热传导·空调组件·热压效应·物理模型升级</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
         ::-webkit-scrollbar { width: 6px; }
@@ -85,6 +86,17 @@
                 height: 36px;
                 margin: 0;
             }
+
+            /* v2.9: 新增控件移动端适配 */
+            #numOccupantsSlider, #circOscPeriodSlider, #fanOscPeriodSlider {
+                min-height: 36px !important;
+                margin: 0;
+            }
+            #densityLowBtn, #densityMedBtn, #densityHighBtn,
+            #layerParticleBtn, #layerFanArrowBtn, #layerHeatmapBtn, #layerOutdoorWindBtn {
+                font-size: 0.6rem !important;
+                min-height: 36px !important;
+            }
         }
 
         /* 平板设备 (768-1024px) */
@@ -154,6 +166,55 @@
         .hud-card * {
             text-align: center;
         }
+
+        /* ── v4.0: 游戏模式样式 ── */
+        #gamePanel { display: none; }
+        #gamePanel.active { display: flex; flex-direction: column; }
+
+        #sandboxSidebarContent.game-hidden { display: none; }
+        #gameSidebarContent { display: none; }
+        #gameSidebarContent.game-active { display: flex; flex-direction: column; flex: 1; overflow-y: auto; }
+
+        .game-phase { display: none; }
+        .game-phase.active { display: block; }
+
+        .game-scenario-card {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .game-scenario-card:hover {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+        }
+        .game-scenario-card.selected {
+            border-color: #818cf8;
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        #gameProgressBar {
+            transition: width 0.3s ease;
+        }
+
+        .score-bar-bg { background: #1e293b; border-radius: 3px; height: 8px; overflow: hidden; }
+        .score-bar-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+
+        .tier-badge {
+            display: inline-flex; align-items: center; gap: 0.3rem;
+            padding: 0.2rem 0.8rem; border-radius: 1rem;
+            font-weight: bold; font-size: 0.85rem;
+        }
+
+        .achievement-badge {
+            display: inline-flex; align-items: center; gap: 0.25rem;
+            padding: 0.15rem 0.5rem; border-radius: 0.5rem;
+            font-size: 0.7rem; font-weight: bold;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 8px rgba(99,102,241,0.4); }
+            50% { box-shadow: 0 0 20px rgba(99,102,241,0.8); }
+        }
+        .game-running-glow { animation: pulse-glow 2s ease-in-out infinite; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased h-screen w-screen overflow-hidden flex">
@@ -168,14 +229,20 @@
     <div id="mobileOverlay" onclick="toggleMobileSidebar()" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40"></div>
 
     <aside id="mainSidebar" class="w-96 bg-slate-900 border-r border-slate-800 flex flex-col h-full z-10 shadow-2xl shrink-0 mobile-sidebar">
-        <div class="p-4 border-b border-slate-800 bg-slate-900/50">
-            <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent">
-                室内空气动力学沙盘 v2.7 · 室外风环境 + TVOC + 空气新鲜度
+        <div class="p-3 border-b border-slate-800 bg-slate-900/50 space-y-2">
+            <!-- ── v4.0: 模式切换按钮 ── -->
+            <div class="flex gap-1.5">
+                <button id="modeSandboxBtn" onclick="switchAppMode('sandbox')" class="flex-1 py-1 text-[10px] rounded border text-center transition cursor-pointer bg-indigo-500/20 text-indigo-300 border-indigo-500/40 font-bold">🔬 沙盘</button>
+                <button id="modeGameBtn" onclick="switchAppMode('game')" class="flex-1 py-1 text-[10px] rounded border text-center transition cursor-pointer bg-slate-800 text-slate-400 border-slate-700">🎮 游戏</button>
+            </div>
+            <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent">
+                室内空气动力学沙盘 v3.0
             </h1>
-            <p class="text-xs text-slate-400 mt-1">室外风环境 · TVOC模拟 · 新鲜度评价 · 颗粒物 · 舒适度 · 8套预设</p>
+            <p class="text-[10px] text-slate-400">室外风环境 · TVOC · 颗粒物 · 舒适度 · 空调 · 热压 · 8套预设</p>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-4 space-y-5">
+        <!-- ── 沙盘侧边栏内容 ── -->
+        <div id="sandboxSidebarContent" class="flex-1 overflow-y-auto p-4 space-y-5">
             <section class="space-y-2.5">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">1. 外部大气候环境</h2>
@@ -252,6 +319,34 @@
                     </button>
                 </div>
 
+                <!-- v3.0: 空调控制 -->
+                <div class="bg-slate-950 p-2 rounded border border-slate-800 space-y-2 mt-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">❄️ 1.4 室内空调</span>
+                        <button id="acToggleBtn" onclick="toggleAC()" class="text-[10px] px-1.5 py-0.5 rounded border transition cursor-pointer bg-slate-800 text-slate-500 border-slate-700">
+                            ⏻ 关闭
+                        </button>
+                    </div>
+                    <div id="acControls" class="hidden space-y-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] text-slate-400 w-8">模式</span>
+                            <div class="grid grid-cols-3 flex-1 gap-1">
+                                <button id="acModeCool" onclick="onACModeChange('cool')" class="py-0.5 text-[9px] rounded border text-center transition cursor-pointer bg-blue-950 text-blue-400 border-blue-800 font-bold">制冷</button>
+                                <button id="acModeHeat" onclick="onACModeChange('heat')" class="py-0.5 text-[9px] rounded border text-center transition cursor-pointer bg-slate-800 text-slate-400 border-slate-700">制热</button>
+                                <button id="acModeAuto" onclick="onACModeChange('auto')" class="py-0.5 text-[9px] rounded border text-center transition cursor-pointer bg-slate-800 text-slate-400 border-slate-700">自动</button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] text-slate-400 w-8">设温</span>
+                            <input id="acTempSlider" type="range" min="16" max="30" value="24" step="0.5" oninput="onACTargetChange(this.value)" class="flex-1 accent-sky-400 cursor-pointer">
+                            <span id="acTargetVal" class="text-[10px] text-sky-400 font-mono w-9 text-right">24°C</span>
+                        </div>
+                        <div id="acPowerDisplay" class="text-[10px] text-slate-500 bg-slate-900 p-1 rounded text-center">
+                            运行功率: <span id="acPowerVal" class="text-orange-400 font-mono">0 W</span>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="bg-slate-950 p-2 rounded border border-slate-800 space-y-2 mt-2">
                     <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1">
                         <span>⏱ 1.5 模拟时间</span>
@@ -315,9 +410,34 @@
                     </div>
                     <input id="cloSelect" type="range" min="0.0" max="2.0" step="0.1" value="0.5" class="w-full accent-rose-500 cursor-pointer">
                 </div>
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-400">👥 室内人数</span>
+                        <span id="numOccupantsVal" class="text-slate-200 font-mono">1 人</span>
+                    </div>
+                    <input id="numOccupantsSlider" type="range" min="1" max="8" value="1" step="1" class="w-full accent-violet-500 cursor-pointer">
+                </div>
             </section>
 
-            
+            <hr class="border-slate-800" />
+
+            <section class="space-y-2.5">
+                <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">🏷 风扇控制参数</h2>
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-400">🔄 循环扇摇头周期</span>
+                        <span id="circOscPeriodVal" class="text-slate-200 font-mono">30 s</span>
+                    </div>
+                    <input id="circOscPeriodSlider" type="range" min="5" max="60" value="30" step="1" class="w-full accent-indigo-500 cursor-pointer">
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-400">↔ 风扇摆动周期</span>
+                        <span id="fanOscPeriodVal" class="text-slate-200 font-mono">30 s</span>
+                    </div>
+                    <input id="fanOscPeriodSlider" type="range" min="5" max="60" value="30" step="1" class="w-full accent-cyan-500 cursor-pointer">
+                </div>
+            </section>
 
             <hr class="border-slate-800" />
 
@@ -335,6 +455,39 @@
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] text-slate-400">🔵 PM1.0 超细颗粒物</span>
                         <span id="pm1Label" class="text-[10px] font-mono text-sky-400">-- µg/m³</span>
+                    </div>
+                    <!-- v2.8: 湿度/CO₂粒子指标 -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] text-slate-400">💧 湿度粒子 (>60%)</span>
+                        <span id="humidityParticleLabel" class="text-[10px] font-mono text-blue-400">-- %RH</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] text-slate-400">💨 CO₂粒子 (>600ppm)</span>
+                        <span id="co2ParticleLabel" class="text-[10px] font-mono text-yellow-400">-- ppm</span>
+                    </div>
+                    <hr class="border-slate-800 my-1">
+                    <!-- v2.8: 粒子密度选择器 -->
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">粒子密度</span>
+                            <span id="densityLabel" class="text-[10px] font-mono text-cyan-400">中(620)</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1">
+                            <button id="densityLowBtn" onclick="setParticleDensity('low')" class="text-[10px] px-1 py-0.5 rounded border transition cursor-pointer bg-slate-800 text-slate-500 border-slate-700">低(200)</button>
+                            <button id="densityMedBtn" onclick="setParticleDensity('medium')" class="text-[10px] px-1 py-0.5 rounded border transition cursor-pointer bg-cyan-500/20 text-cyan-300 border-cyan-500/30">中(620)</button>
+                            <button id="densityHighBtn" onclick="setParticleDensity('high')" class="text-[10px] px-1 py-0.5 rounded border transition cursor-pointer bg-slate-800 text-slate-500 border-slate-700">高(1000)</button>
+                        </div>
+                    </div>
+                    <hr class="border-slate-800 my-1">
+                    <!-- v2.8: 图层开关面板 -->
+                    <div class="space-y-1">
+                        <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">图层开关</span>
+                        <div class="grid grid-cols-4 gap-1">
+                            <button id="layerParticleBtn" onclick="toggleLayer('showParticleLayer')" class="text-[10px] px-1 py-0.5 rounded border transition cursor-pointer bg-cyan-500/20 text-cyan-300 border-cyan-500/30">粒子</button>
+                            <button id="layerFanArrowBtn" onclick="toggleLayer('showFanArrowLayer')" class="text-[10px] px-1 py-0.5 rounded border transition cursor-pointer bg-cyan-500/20 text-cyan-300 border-cyan-500/30">风向</button>
+                            <button id="layerHeatmapBtn" onclick="toggleLayer('showHeatmapLayer')" class="text-[10px] px-1 py-0.5 rounded border transition cursor-pointer bg-cyan-500/20 text-cyan-300 border-cyan-500/30">热力图</button>
+                            <button id="layerOutdoorWindBtn" onclick="toggleLayer('showOutdoorWindLayer')" class="text-[10px] px-1 py-0.5 rounded border transition cursor-pointer bg-cyan-500/20 text-cyan-300 border-cyan-500/30">室外风</button>
+                        </div>
                     </div>
                     <hr class="border-slate-800 my-1">
                     <div class="space-y-1">
@@ -532,7 +685,98 @@
                     </div>
                 </div>
             </section>
-        </div>
+        </div><!-- /sandboxSidebarContent -->
+
+        <!-- ── v4.0: 游戏侧边栏内容 ── -->
+        <div id="gameSidebarContent" class="p-3 space-y-3">
+            <!-- 阶段一：场景配置 -->
+            <div id="gamePhaseConfig" class="game-phase active">
+                <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">🎮 选择挑战</h2>
+                <p class="text-[9px] text-amber-400/70 mb-2 bg-amber-500/5 p-1.5 rounded border border-amber-500/10">💡 先在「🔬沙盘」模式中配置好房间，再切换回「🎮游戏」开始挑战</p>
+                <div class="grid grid-cols-2 gap-1.5 mb-3" id="gameScenarios">
+                </div>
+                <div class="bg-slate-950 p-2 rounded border border-slate-800 space-y-2 mb-3">
+                    <span class="text-[10px] text-slate-400">⏱ 挑战时长</span>
+                    <div class="grid grid-cols-3 gap-1">
+                        <button class="game-duration-btn py-1 text-[10px] rounded border text-center cursor-pointer bg-indigo-500/20 text-indigo-300 border-indigo-500/40 font-bold" data-dur="24h">24小时</button>
+                        <button class="game-duration-btn py-1 text-[10px] rounded border text-center cursor-pointer bg-slate-800 text-slate-400 border-slate-700" data-dur="1w">1周</button>
+                        <button class="game-duration-btn py-1 text-[10px] rounded border text-center cursor-pointer bg-slate-800 text-slate-400 border-slate-700" data-dur="1m">1月</button>
+                    </div>
+                </div>
+                <div class="bg-slate-950 p-2 rounded border border-slate-800 mb-3">
+                    <div class="text-[10px] text-slate-400 mb-1">📋 预设配置预览</div>
+                    <div id="gameConfigPreview" class="text-[9px] text-slate-500 space-y-0.5">请选择场景</div>
+                </div>
+                <button id="gameStartBtn" onclick="startGame()" class="w-full py-2 bg-indigo-500/30 hover:bg-indigo-500/40 border border-indigo-500/40 rounded text-sm font-bold text-indigo-300 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed" disabled>
+                    🎮 开始挑战
+                </button>
+            </div>
+
+            <!-- 阶段二：模拟运行中 -->
+            <div id="gamePhaseRun" class="game-phase">
+                <div class="text-center space-y-2 game-running-glow bg-slate-950 p-2 rounded border border-indigo-500/20">
+                    <span class="text-xs font-bold text-indigo-400">⚡ 模拟加速中...</span>
+                    <div class="score-bar-bg"><div id="gameProgressBar" class="score-bar-fill bg-indigo-500" style="width:0%"></div></div>
+                    <div id="gameProgressText" class="text-[10px] text-slate-400">0%</div>
+                </div>
+                <div class="grid grid-cols-2 gap-1 mt-2">
+                    <div class="bg-slate-950 p-1.5 rounded text-center">
+                        <div class="text-[9px] text-slate-500">🌡️ 温度</div>
+                        <div id="gameLiveTemp" class="text-xs font-mono text-amber-400">--</div>
+                    </div>
+                    <div class="bg-slate-950 p-1.5 rounded text-center">
+                        <div class="text-[9px] text-slate-500">💧 湿度</div>
+                        <div id="gameLiveHumid" class="text-xs font-mono text-blue-400">--</div>
+                    </div>
+                    <div class="bg-slate-950 p-1.5 rounded text-center">
+                        <div class="text-[9px] text-slate-500">🫁 CO₂</div>
+                        <div id="gameLiveCO2" class="text-xs font-mono text-teal-400">--</div>
+                    </div>
+                    <div class="bg-slate-950 p-1.5 rounded text-center">
+                        <div class="text-[9px] text-slate-500">📊 PMV</div>
+                        <div id="gameLivePMV" class="text-xs font-mono text-cyan-400">--</div>
+                    </div>
+                </div>
+                <div class="text-center mt-2">
+                    <button onclick="cancelGame()" class="text-[10px] text-rose-400 hover:text-rose-300 cursor-pointer">❌ 取消挑战</button>
+                </div>
+            </div>
+
+            <!-- 阶段三：成绩结算 -->
+            <div id="gamePhaseResult" class="game-phase">
+                <div class="text-center mb-2">
+                    <div id="gameResultTier" class="text-2xl font-extrabold">--</div>
+                    <div id="gameResultTitle" class="text-xs text-slate-400">--</div>
+                </div>
+                <div class="space-y-1.5" id="gameResultScores"></div>
+                <div class="bg-slate-950 p-2 rounded border border-slate-800 mt-2">
+                    <div class="text-[10px] text-slate-400 mb-1">⚡ 能耗统计</div>
+                    <div id="gameResultEnergy" class="text-[10px] text-slate-400">--</div>
+                </div>
+                <div id="gameResultAchievements" class="mt-2 space-y-1"></div>
+                <div id="gameResultSuggestion" class="bg-amber-500/10 border border-amber-500/20 rounded p-2 mt-2 text-[10px] text-amber-300"></div>
+                <div class="grid grid-cols-3 gap-1.5 mt-2">
+                    <button onclick="switchAppMode('sandbox')" class="py-1.5 text-[10px] rounded border bg-slate-800 text-slate-400 border-slate-700 cursor-pointer">🏠 回沙盘</button>
+                    <button onclick="resetGame()" class="py-1.5 text-[10px] rounded border bg-indigo-500/20 text-indigo-300 border-indigo-500/40 cursor-pointer">🔄 再来</button>
+                    <button onclick="showGameCharts()" class="py-1.5 text-[10px] rounded border bg-emerald-500/20 text-emerald-300 border-emerald-500/40 cursor-pointer">📊 图表</button>
+                </div>
+                <!-- 图表面板 -->
+                <div id="gameChartPanel" class="hidden mt-2 bg-slate-950 border border-slate-800 rounded p-2">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-[10px] text-slate-400">📈 时间线数据</span>
+                        <button onclick="document.getElementById('gameChartPanel').classList.add('hidden')" class="text-[10px] text-slate-500 hover:text-slate-300">✕</button>
+                    </div>
+                    <div class="flex gap-1 mb-1 flex-wrap">
+                        <button onclick="drawGameChart('temp')" class="game-chart-btn px-1 py-0.5 text-[9px] rounded bg-slate-800 text-amber-400 border border-slate-700 cursor-pointer">🌡️ 温度</button>
+                        <button onclick="drawGameChart('co2')" class="game-chart-btn px-1 py-0.5 text-[9px] rounded bg-slate-800 text-teal-400 border border-slate-700 cursor-pointer">🫁 CO₂</button>
+                        <button onclick="drawGameChart('humid')" class="game-chart-btn px-1 py-0.5 text-[9px] rounded bg-slate-800 text-blue-400 border border-slate-700 cursor-pointer">💧 湿度</button>
+                        <button onclick="drawGameChart('pm25')" class="game-chart-btn px-1 py-0.5 text-[9px] rounded bg-slate-800 text-emerald-400 border border-slate-700 cursor-pointer">🟢 PM2.5</button>
+                        <button onclick="drawGameChart('pmv')" class="game-chart-btn px-1 py-0.5 text-[9px] rounded bg-slate-800 text-cyan-400 border border-slate-700 cursor-pointer">📊 PMV</button>
+                    </div>
+                    <canvas id="gameChartCanvas" width="320" height="140" class="w-full rounded" style="background:#0f172a"></canvas>
+                </div>
+            </div>
+        </div><!-- /gameSidebarContent -->
 
         <div class="p-4 border-t border-slate-800 bg-slate-950/40">
             <button onclick="resetSimulation()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-xs font-semibold transition cursor-pointer">
@@ -768,7 +1012,6 @@
         let simPaused = false;    // 暂停
         let simDay = 1;           // 第几天
         const BASE_FRAME_DT = 1 / 60;          // s/frame，物理求解按 60fps 近似
-        const CIRCULATOR_OSC_DEG_PER_SEC = 12; // 循环扇360°顺时针固定转速，约30秒/圈
 
         // 组件 & 粒子
         let components = [];
@@ -789,12 +1032,102 @@
             pm10:  0.003       // ~8min
         };
 
+        // ====== v2.9: 参数统一常量区 ======
+        const C = {
+            // CO₂ (ppm)
+            CO2_OUTDOOR: 420,
+            CO2_ADJACENT: 650,
+            CO2_GOOD: 600,
+            CO2_CAUTION: 800,
+            CO2_WARNING: 1000,
+            CO2_DANGER: 1500,
+            CO2_MAX: 5000,
+            CO2_MIN: 400,
+
+            // 湿度 (%)
+            HUM_MIN: 10,
+            HUM_MAX: 95,
+            HUM_LOW_THRESHOLD: 30,
+            HUM_HIGH_THRESHOLD: 60,
+            HUM_WARNING: 70,
+            HUM_IDEAL: 50,
+
+            // 温度 (°C)
+            TEMP_LOW_THRESHOLD: 16,
+            TEMP_HIGH_THRESHOLD: 28,
+            TEMP_COMFORT_MIN: 22,
+            TEMP_COMFORT_MAX: 26,
+            TEMP_NIGHT_LOW: 18,
+            TEMP_OPEN_WINDOW_MIN: 18,
+            TEMP_OPEN_WINDOW_MAX: 28,
+            TEMP_EXTREME_LOW: 5,
+            TEMP_EXTREME_HIGH: 35,
+
+            // PM2.5 (µg/m³)
+            PM25_GOOD: 20,
+            PM25_CAUTION: 35,
+            PM25_WARNING: 75,
+            PM25_DANGER: 150,
+            PM25_OPEN_WINDOW_MAX: 50,
+
+            // TVOC (µg/m³)
+            TVOC_GOOD: 200,
+            TVOC_CAUTION: 500,
+            TVOC_WARNING: 1000,
+            TVOC_DANGER: 2000,
+            TVOC_MAX: 5000,
+            TVOC_MIN: 10,
+            TVOC_OUTDOOR_REF: 80,
+            TVOC_ADJACENT: 260,
+            TVOC_EMISSION_BASE: 80,
+            TVOC_EMISSION_HUMAN: 60,
+            TVOC_DEGRADATION: 9.6e-5,
+
+            // 其他
+            VOLUME_BASE: 4.6 * 6.0 * 1.75,
+            ADJACENT_HUMIDITY: 55,
+            ADJACENT_TEMP: 24.0,
+            WALL_U_VALUE: 2.0,           // 墙体传热系数 W/(m²·K)，中国住宅典型值
+            WALL_AREA_FACTOR: 0.50,      // 外墙面积占比（仅临外立面墙体，扣除内墙和窗户）
+            PMV_MIN: -3,
+            PMV_MAX: 3,
+            PM2_5_REF_MAX: 150,
+            CO2_REF_MAX: 2000,
+            CO2_REF_MIN: 400,
+
+            // ── v3.0: 墙体热传导 + 自然渗透 ──
+            // 自然渗透换气次数 (ACH), 建筑气密性下限
+            NATURAL_ACH: 0.25,
+        };
+
+        // ====== v2.9: 多人CO₂ + 趋势 + 摇头周期 ======
+        let numOccupants = 1;              // 室内人数 1-8
+        let co2History = [];              // CO₂历史 [{time, co2}], 最近60秒
+        let circulatorOscPeriod = 30;     // 循环扇完整一圈时间 (秒)
+        let fanOscPeriod = 30;            // 普通风扇 ±45° 往返周期 (秒)
+
+        // ====== v3.0: 空调组件 ======
+        let acOn = false;               // 空调开关
+        let acTargetTemp = 24;          // 目标温度 °C
+        let acMode = 'cool';            // cool / heat / auto
+        let acCoolCapacity = 3500;      // 制冷功率 W（1.5匹 ≈ 3500W）
+        let acHeatCapacity = 4200;      // 制热功率 W（含电辅热）
+
         // ====== 沉降热力图 ======
         const DEPO_COLS = 20;
         const DEPO_ROWS = 15;
         let depoGrid = [];           // [row][col] = { pm1: cum_mg, pm2_5: cum_mg, pm10: cum_mg, resuspendable: mg }
         let heatmapMode = 'off';      // off | deposition | indoor | outdoor
         let showHeatmap = false;      // 兼容旧逻辑，实际由 heatmapMode 派生
+
+        // ====== v2.8: 粒子密度 + 图层开关 ======
+        let particleDensityLevel = 'medium';   // low | medium | high
+        let particleMaxCount = 620;            // low→200, medium→620, high→1000
+        let outdoorMaxCounts = { low: 45, medium: 90, high: 150 };
+        let showParticleLayer = true;
+        let showFanArrowLayer = true;
+        let showHeatmapLayer = true;
+        let showOutdoorWindLayer = true;
 
         // ====== 再悬浮 ======
         const RESUSPEND_THRESHOLD = 0.25;  // 风速阈值 m/s
@@ -989,6 +1322,22 @@
                 document.getElementById('cloVal').innerText = clothingInsulation.toFixed(1) + " " + label;
             });
 
+            // v2.9: 室内人数滑块
+            document.getElementById('numOccupantsSlider').addEventListener('input', (e) => {
+                numOccupants = parseInt(e.target.value);
+                document.getElementById('numOccupantsVal').innerText = numOccupants + ' 人';
+            });
+
+            // v2.9: 风扇摇头周期滑块
+            document.getElementById('circOscPeriodSlider').addEventListener('input', (e) => {
+                circulatorOscPeriod = parseInt(e.target.value);
+                document.getElementById('circOscPeriodVal').innerText = circulatorOscPeriod + ' s';
+            });
+            document.getElementById('fanOscPeriodSlider').addEventListener('input', (e) => {
+                fanOscPeriod = parseInt(e.target.value);
+                document.getElementById('fanOscPeriodVal').innerText = fanOscPeriod + ' s';
+            });
+
             // 组件属性
             document.getElementById('inspectWidth').addEventListener('input', (e) => { let c = getSelected(); if(c) { c.width = parseInt(e.target.value); document.getElementById('widthInspectVal').innerText = c.width + " cm"; } });
             document.getElementById('inspectHeight').addEventListener('input', (e) => { let c = getSelected(); if(c) { c.height = parseInt(e.target.value); document.getElementById('heightInspectVal').innerText = c.height + " cm"; } });
@@ -1104,6 +1453,683 @@
             }
             updateWindUI();
             syncEnvironmentMetrics();
+        }
+
+        // ====== v3.0: 空调控制函数 ======
+        function toggleAC() {
+            acOn = !acOn;
+            updateACBtn();
+            // 显示/隐藏空调控制面板
+            let ctrl = document.getElementById('acControls');
+            if (ctrl) ctrl.classList.toggle('hidden', !acOn);
+        }
+        function updateACBtn() {
+            let btn = document.getElementById('acToggleBtn');
+            if (!btn) return;
+            if (acOn) {
+                btn.innerHTML = '✅ 运行中';
+                btn.className = 'text-[10px] px-1.5 py-0.5 rounded border transition cursor-pointer bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+            } else {
+                btn.innerHTML = '⏻ 关闭';
+                btn.className = 'text-[10px] px-1.5 py-0.5 rounded border transition cursor-pointer bg-slate-800 text-slate-500 border-slate-700';
+            }
+        }
+        function onACModeChange(mode) {
+            acMode = mode;
+            // 更新模式按钮样式
+            ['cool','heat','auto'].forEach(m => {
+                let el = document.getElementById('acMode' + m.charAt(0).toUpperCase() + m.slice(1));
+                if (!el) return;
+                if (m === mode) {
+                    el.className = 'py-0.5 text-[9px] rounded border text-center transition cursor-pointer bg-blue-950 text-blue-400 border-blue-800 font-bold';
+                } else {
+                    el.className = 'py-0.5 text-[9px] rounded border text-center transition cursor-pointer bg-slate-800 text-slate-400 border-slate-700';
+                }
+            });
+        }
+        function onACTargetChange(temp) {
+            acTargetTemp = parseFloat(temp);
+            let valEl = document.getElementById('acTargetVal');
+            if (valEl) valEl.innerText = acTargetTemp + '°C';
+        }
+        function updateACPowerDisplay(powerW) {
+            let display = document.getElementById('acPowerDisplay');
+            let val = document.getElementById('acPowerVal');
+            if (!display || !val) return;
+            if (acOn && powerW > 0) {
+                display.classList.remove('hidden');
+                val.innerText = powerW.toFixed(0) + ' W';
+                val.className = acMode === 'cool' ? 'text-sky-400 font-mono' : 'text-orange-400 font-mono';
+            } else if (acOn) {
+                display.classList.remove('hidden');
+                val.innerText = '待机';
+                val.className = 'text-slate-500 font-mono';
+            } else {
+                display.classList.add('hidden');
+            }
+        }
+
+        // ==================== v4.0: 游戏模式 ====================
+        let appMode = 'sandbox';               // 'sandbox' | 'game'
+        let gameState = 'config';              // 'config' | 'running' | 'result'
+        let gameDuration = '24h';              // '24h' | '1w' | '1m'
+        let gameScenarioId = null;
+        let gameTimeline = [];                 // 时间序列采样
+        let gameEnergyTotal = 0;               // 累计能耗 kWh
+        let gameAchievements = [];             // 成就列表
+        let gameCancelFlag = false;
+
+        // 游戏场景定义
+        const GAME_SCENARIOS = [
+            { id: 'wuhan_summer', name: '☀️ 武汉酷暑', month: 6, desc: '7月·高温高湿', diff: 4,
+              tip: '空调制冷+循环扇是关键，注意控制能耗' },
+            { id: 'wuhan_winter', name: '❄️ 武汉寒冬', month: 0, desc: '1月·低温干燥', diff: 3,
+              tip: '制热保温+新风通风需要平衡' },
+            { id: 'wuhan_spring', name: '🌸 武汉春秋', month: 3, desc: '4月·温差大', diff: 2,
+              tip: '善用自然通风，减少机械能耗' },
+            { id: 'wuhan_haze', name: '🌫️ 雾霾季', month: 11, desc: '12月·高PM2.5', diff: 4,
+              tip: '开窗=污染，关窗=CO₂积累，需要策略' },
+            { id: 'wuhan_rainy', name: '🦠 梅雨季', month: 5, desc: '6月·高湿度', diff: 3,
+              tip: '除湿+通风的微妙平衡' },
+            { id: 'family_gathering', name: '👨‍👩‍👧 家庭聚会', month: 6, desc: '4人·CO₂暴增', diff: 4,
+              tip: '人多CO₂积累极快，必须强力通风' },
+        ];
+
+        // 游戏段位（复用已有 COMFORT_GRADES 分数阈值）
+        const GAME_TIERS = [
+            { min: 95, tier: 'S+', title: '环境管理大师', color: '#fbbf24', bg: '#fbbf2415' },
+            { min: 90, tier: 'S',  title: '卓越管理者', color: '#fbbf24', bg: '#fbbf2410' },
+            { min: 80, tier: 'A',  title: '优秀室内设计师', color: '#4ade80', bg: '#4ade8010' },
+            { min: 70, tier: 'B',  title: '合格的房东', color: '#60a5fa', bg: '#60a5fa10' },
+            { min: 55, tier: 'C',  title: '凑合住吧', color: '#facc15', bg: '#facc1510' },
+            { min: 35, tier: 'D',  title: '健康隐患', color: '#fb923c', bg: '#fb923c10' },
+            { min: 0,  tier: 'F',  title: '危房鉴定中', color: '#f87171', bg: '#f8717110' },
+        ];
+
+        function switchAppMode(mode) {
+            appMode = mode;
+            const sandboxBtn = document.getElementById('modeSandboxBtn');
+            const gameBtn = document.getElementById('modeGameBtn');
+            const sandboxContent = document.getElementById('sandboxSidebarContent');
+            const gameContent = document.getElementById('gameSidebarContent');
+            const inspector = document.getElementById('inspectorPanel');
+
+            if (mode === 'sandbox') {
+                sandboxBtn.className = 'flex-1 py-1 text-[10px] rounded border text-center transition cursor-pointer bg-indigo-500/20 text-indigo-300 border-indigo-500/40 font-bold';
+                gameBtn.className = 'flex-1 py-1 text-[10px] rounded border text-center transition cursor-pointer bg-slate-800 text-slate-400 border-slate-700';
+                sandboxContent.classList.remove('game-hidden');
+                gameContent.classList.remove('game-active');
+                if (inspector) inspector.classList.add('hidden');
+                gameCancelFlag = true; // 取消进行中的游戏
+            } else {
+                sandboxBtn.className = 'flex-1 py-1 text-[10px] rounded border text-center transition cursor-pointer bg-slate-800 text-slate-400 border-slate-700';
+                gameBtn.className = 'flex-1 py-1 text-[10px] rounded border text-center transition cursor-pointer bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold';
+                sandboxContent.classList.add('game-hidden');
+                gameContent.classList.add('game-active');
+                if (inspector) inspector.classList.add('hidden');
+                if (gameState === 'config') resetGame();
+            }
+        }
+
+        function resetGame() {
+            gameState = 'config';
+            gameTimeline = [];
+            gameEnergyTotal = 0;
+            gameAchievements = [];
+            gameCancelFlag = false;
+            gameScenarioId = null;
+            gameDuration = '24h';
+            showGamePhase('config');
+            renderGameScenarios();
+            document.getElementById('gameStartBtn').disabled = true;
+            document.getElementById('gameConfigPreview').innerHTML = '<span class="text-slate-500">请选择场景</span>';
+            // 重置时长按钮
+            document.querySelectorAll('.game-duration-btn').forEach(b => {
+                b.className = b.dataset.dur === '24h'
+                    ? 'game-duration-btn py-1 text-[10px] rounded border text-center cursor-pointer bg-indigo-500/20 text-indigo-300 border-indigo-500/40 font-bold'
+                    : 'game-duration-btn py-1 text-[10px] rounded border text-center cursor-pointer bg-slate-800 text-slate-400 border-slate-700';
+            });
+        }
+
+        function renderGameScenarios() {
+            const container = document.getElementById('gameScenarios');
+            container.innerHTML = GAME_SCENARIOS.map((s, i) => `
+                <div class="game-scenario-card bg-slate-950 p-2 rounded border border-slate-700 ${gameScenarioId === s.id ? 'selected' : ''}"
+                     onclick="selectGameScenario('${s.id}')">
+                    <div class="text-[10px] font-bold text-slate-200">${s.name}</div>
+                    <div class="text-[9px] text-slate-500">${s.desc} · ${'⭐'.repeat(s.diff)}</div>
+                </div>
+            `).join('');
+            // 时长按钮事件
+            document.querySelectorAll('.game-duration-btn').forEach(b => {
+                b.onclick = function() {
+                    gameDuration = this.dataset.dur;
+                    document.querySelectorAll('.game-duration-btn').forEach(x =>
+                        x.className = 'game-duration-btn py-1 text-[10px] rounded border text-center cursor-pointer bg-slate-800 text-slate-400 border-slate-700');
+                    this.className = 'game-duration-btn py-1 text-[10px] rounded border text-center cursor-pointer bg-indigo-500/20 text-indigo-300 border-indigo-500/40 font-bold';
+                };
+            });
+        }
+
+        function selectGameScenario(id) {
+            gameScenarioId = id;
+            const sc = GAME_SCENARIOS.find(s => s.id === id);
+            document.getElementById('gameStartBtn').disabled = false;
+            // ── v4.0.1: 显示当前沙盘配置预览 ──
+            const winCount = components.filter(c => isOutdoorOpening(c)).length;
+            const doorCount = components.filter(c => isInteriorDoor(c)).length;
+            const fanCount = components.filter(c => c.type === 'fan' || c.type === 'circulator').length;
+            const freshCount = components.filter(c => c.type === 'freshair').length;
+            const humanCount = components.filter(c => c.type === 'human').length;
+            document.getElementById('gameConfigPreview').innerHTML = `
+                <div>📅 场景: ${sc.desc.split('·')[0]} · ⭐${'★'.repeat(sc.diff)}</div>
+                <div>🏠 你的配置:</div>
+                <div style="padding-left:0.5rem">
+                    <div>🪟 ${winCount}窗 · 🚪 ${doorCount}门 · 🌀 ${fanCount}扇</div>
+                    <div>🍃 新风 ${freshCount}台 · 🧍 ${humanCount}人</div>
+                    <div>🌸 ${wuhanClimateTable[currentMonthIdx].month} · ${roomArea}m² · ${acOn ? '❄️AC ' + acTargetTemp + '°C' : 'AC关闭'}</div>
+                </div>
+                <div>💡 ${sc.tip}</div>
+            `;
+            renderGameScenarios();
+        }
+
+        function showGamePhase(phase) {
+            gameState = phase;
+            document.querySelectorAll('#gameSidebarContent .game-phase').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('gamePhase' + phase.charAt(0).toUpperCase() + phase.slice(1));
+            if (target) target.classList.add('active');
+        }
+
+        // ====== 游戏模拟引擎 ======
+        function startGame() {
+            if (!gameScenarioId) return;
+            const sc = GAME_SCENARIOS.find(s => s.id === gameScenarioId);
+            if (!sc) return;
+
+            // 1. 使用用户当前沙盘配置（场景预设仅设置月份，不覆盖组件）
+            currentMonthIdx = sc.month;
+            syncEnvironmentMetrics();
+            updateWindUI();
+            updateTimeDisplay();
+
+            // 2. 计算模拟参数
+            const durMap = { '24h': 24, '1w': 168, '1m': 720 };
+            const totalSimHours = durMap[gameDuration] || 24;
+            const sampleInterval = gameDuration === '24h' ? 5 : gameDuration === '1w' ? 30 : 120; // 采样间隔（模拟分钟）
+            const maxSamples = Math.ceil(totalSimHours * 60 / sampleInterval);
+
+            // 3. 切换到运行界面
+            showGamePhase('run');
+            gameTimeline = [];
+            gameEnergyTotal = 0;
+            gameAchievements = [];
+            gameCancelFlag = false;
+            simPaused = false;
+            timeSpeed = 60; // 60x 加速
+
+            // 4. 批量模拟
+            const dt = 1 / 60; // 物理步进 1/60s
+            let simMinutes = 0;
+            const targetSimMinutes = totalSimHours * 60;
+            let lastSampleMin = -sampleInterval;
+
+            function runBatch() {
+                if (gameCancelFlag) { showGamePhase('config'); resetGame(); return; }
+                // ── v4.0.3: 批量 15 模拟秒而不是 5 分钟，避免 while 阻塞 UI 线程 ──
+                const batchEnd = Math.min(simMinutes + 0.25, targetSimMinutes); // 每批 15 模拟秒
+
+                while (simMinutes < batchEnd) {
+                    // 步进 1 物理秒
+                    stepSimulationCore(dt);
+                    simMinutes += dt / 60;
+
+                    // 采样
+                    const currentSimMin = simMinutes;
+                    if (currentSimMin - lastSampleMin >= sampleInterval) {
+                        lastSampleMin = Math.floor(currentSimMin / sampleInterval) * sampleInterval;
+                        gameTimeline.push({
+                            simMin: currentSimMin,
+                            temp: indoorTemp, humid: indoorHumidity, co2: indoorCO2,
+                            pm25: indoorPM2_5, tvoc: indoorTVOC, pmv: PMV, ppd: PPD,
+                            acPower: (acOn ? (acMode === 'cool' ? acCoolCapacity : acHeatCapacity) : 0),
+                        });
+                        // 累计能耗 (kWh)
+                        if (acOn) {
+                            const powerW = acMode === 'cool' ? acCoolCapacity : acHeatCapacity;
+                            gameEnergyTotal += powerW * (sampleInterval / 60) / 1000; // kWh
+                        }
+                    }
+                }
+
+                // 更新进度
+                const progress = Math.min(100, (simMinutes / targetSimMinutes * 100));
+                document.getElementById('gameProgressBar').style.width = progress.toFixed(0) + '%';
+                document.getElementById('gameProgressText').innerText = progress.toFixed(0) + '% · ' + (simMinutes / 60).toFixed(1) + 'h';
+                document.getElementById('gameLiveTemp').innerText = indoorTemp.toFixed(1) + '°C';
+                document.getElementById('gameLiveHumid').innerText = indoorHumidity.toFixed(0) + '%';
+                document.getElementById('gameLiveCO2').innerText = indoorCO2.toFixed(0) + 'ppm';
+                document.getElementById('gameLivePMV').innerText = PMV.toFixed(1);
+
+                if (simMinutes >= targetSimMinutes) {
+                    finishGame();
+                } else {
+                    requestAnimationFrame(runBatch);
+                }
+            }
+
+            runBatch();
+        }
+
+        // 游戏模式专用的物理步进（跳过渲染和HUD更新）
+        function stepSimulationCore(dt) {
+            if (dt > 0) advanceTime(dt / 3600);
+
+            const outData = getOutdoorData();
+            const Volume = roomArea * roomHeight;
+            let mechanicalInflow = 0, mechanicalOutflow = 0, totalVentilationArea = 0;
+            let adjacentExchangeFlow = 0, isHumanActive = false;
+
+            components.forEach(c => {
+                if (c.type === 'human') isHumanActive = true;
+                else if (c.type === 'freshair') mechanicalInflow += c.capacity;
+                else if (c.type === 'fan' || c.type === 'circulator') {
+                    if (c.speed > 0) { c.flowRate = (c.type === 'circulator' ? 160 : 90) * c.speed; c.flowDirection = 'circulate'; }
+                    else { c.flowRate = 0; c.flowDirection = 'none'; }
+                } else if (isOutdoorOpening(c)) {
+                    let rad = (c.openAngle * Math.PI) / 180;
+                    let aM2 = (c.width / 100) * (c.height / 100) * Math.sin(rad);
+                    totalVentilationArea += aM2; c.computedArea = aM2;
+                } else if (isInteriorDoor(c)) {
+                    let rad = (c.openAngle * Math.PI) / 180;
+                    let aM2 = (c.width / 100) * (c.height / 100) * Math.sin(rad);
+                    let mixVelocity = 0.035 + 0.10 * Math.sin(rad);
+                    c.computedArea = aM2; c.flowVelocity = mixVelocity;
+                    c.flowRate = aM2 * mixVelocity * 3600;
+                    c.flowDirection = c.flowRate > 1 ? 'mix' : 'none';
+                    adjacentExchangeFlow += c.flowRate;
+                } else if (c.type === 'window' || c.type === 'door') {
+                    c.computedArea = 0; c.flowRate = 0; c.flowVelocity = 0; c.flowDirection = 'none';
+                }
+            });
+
+            // 压力计算（简化版，复用原有逻辑）
+            let netMechFlowM3s = (mechanicalInflow - mechanicalOutflow) / 3600;
+            const Cd = 0.61, rho = 1.2;
+            let windPressureEffect = 0;
+            if (outdoorWindSpeed > 0.5) {
+                let windP = 0.5 * rho * outdoorWindSpeed * outdoorWindSpeed;
+                let facingSum = 0;
+                components.forEach(c => {
+                    if (isOutdoorOpening(c) && c.openAngle > 5) {
+                        let compNormal = c.side === 'top' ? 90 : c.side === 'bottom' ? 270 : c.side === 'left' ? 0 : 180;
+                        let angleDiff = Math.abs(((outdoorWindDirection - compNormal) % 360 + 540) % 360 - 180);
+                        let cosA = Math.cos(angleDiff * Math.PI / 180);
+                        let facingCoeff = cosA > 0 ? cosA * 0.8 : cosA * 0.5;
+                        facingSum += facingCoeff * (c.computedArea || 0);
+                    }
+                });
+                windPressureEffect = windP * facingSum * 0.65;
+            }
+            let stackPressure = 0;
+            let T_out_K = outData.temp + 273.15, T_in_K = indoorTemp + 273.15;
+            stackPressure = rho * 9.81 * roomHeight * (T_out_K - T_in_K) / T_out_K;
+
+            if (totalVentilationArea > 0) {
+                let sign = netMechFlowM3s >= 0 ? 1 : -1;
+                let v = Math.abs(netMechFlowM3s) / (Cd * totalVentilationArea);
+                indoorPressure += ((sign * 0.5 * rho * (v * v) + windPressureEffect + stackPressure) - indoorPressure) * 0.12;
+            } else {
+                let targetP = (mechanicalInflow - mechanicalOutflow) * 0.45 + windPressureEffect + stackPressure;
+                indoorPressure += (Math.max(-130, Math.min(130, targetP)) - indoorPressure) * 0.06;
+            }
+            if (Math.abs(indoorPressure) < 0.001) indoorPressure = 0;
+
+            let totalInjectedFlow = mechanicalInflow, totalEjectedFlow = mechanicalOutflow;
+            components.forEach(c => {
+                if (isOutdoorOpening(c)) {
+                    let windDriven = Math.max(0.025, (outData.windSpeed || outdoorWindSpeed || 0) * 0.10);
+                    let tempDiff = Math.abs(indoorTemp - outData.temp);
+                    let tempDriven = Math.sqrt(tempDiff) * 0.04;
+                    let naturalVelocity = windDriven + tempDriven;
+                    let naturalExchange = (c.computedArea || 0) * naturalVelocity * 3600;
+                    if (indoorPressure > 2.0) {
+                        c.flowRate = Math.max(c.computedArea * Cd * Math.sqrt(2 * indoorPressure / rho) * 3600, naturalExchange * 0.5);
+                        c.flowDirection = 'out'; totalEjectedFlow += c.flowRate;
+                    } else if (indoorPressure < -2.0) {
+                        c.flowRate = Math.max(c.computedArea * Cd * Math.sqrt(2 * Math.abs(indoorPressure) / rho) * 3600, naturalExchange * 0.5);
+                        c.flowDirection = 'in'; totalInjectedFlow += c.flowRate;
+                    } else if (naturalExchange > 1) {
+                        c.flowRate = naturalExchange; c.flowDirection = 'exchange';
+                        totalInjectedFlow += c.flowRate; totalEjectedFlow += c.flowRate;
+                    } else { c.flowRate = 0; c.flowVelocity = 0; c.flowDirection = 'none'; }
+                }
+            });
+
+            // PM
+            let pm1Sinks = (totalEjectedFlow / 3600) * indoorPM1_0;
+            let pm25Sinks = (totalEjectedFlow / 3600) * indoorPM2_5;
+            let pm10Sinks = (totalEjectedFlow / 3600) * indoorPM10;
+            let pm1Sources = 0, pm25Sources = 0, pm10Sources = 0;
+            components.forEach(c => {
+                if (c.type === 'freshair') {
+                    pm1Sources += (c.capacity / 3600) * (outData.pm1_0 || Math.round(outData.pm25 * 0.6)) * 0.0005;
+                    pm25Sources += (c.capacity / 3600) * outData.pm25 * 0.0005;
+                    pm10Sources += (c.capacity / 3600) * (outData.pm10 || Math.round(outData.pm25 * 1.8)) * 0.0005;
+                } else if (isOutdoorOpening(c) && (c.flowDirection === 'in' || c.flowDirection === 'exchange')) {
+                    pm1Sources += (c.flowRate / 3600) * (outData.pm1_0 || Math.round(outData.pm25 * 0.6));
+                    pm25Sources += (c.flowRate / 3600) * outData.pm25;
+                    pm10Sources += (c.flowRate / 3600) * (outData.pm10 || Math.round(outData.pm25 * 1.8));
+                }
+            });
+            if (isHumanActive) { pm10Sources += 8.0 / 3600; pm25Sources += 2.0 / 3600; pm1Sources += 0.5 / 3600; }
+            let depRate_pm1 = SETTLING_VS.pm1_0 * roomArea / Volume * dt * indoorPM1_0;
+            let depRate_pm25 = SETTLING_VS.pm2_5 * roomArea / Volume * dt * indoorPM2_5;
+            let depRate_pm10 = SETTLING_VS.pm10 * roomArea / Volume * dt * indoorPM10;
+            let natInfPMRate = C.NATURAL_ACH / 3600 * dt;
+            indoorPM1_0 = Math.max(0, indoorPM1_0 + ((pm1Sources - pm1Sinks) / Volume) * dt + natInfPMRate * (outData.pm1_0 - indoorPM1_0) - depRate_pm1);
+            indoorPM2_5 = Math.max(0, indoorPM2_5 + ((pm25Sources - pm25Sinks) / Volume) * dt + natInfPMRate * (outData.pm25 - indoorPM2_5) - depRate_pm25);
+            indoorPM10 = Math.max(0, indoorPM10 + ((pm10Sources - pm10Sinks) / Volume) * dt + natInfPMRate * ((outData.pm10 || Math.round(outData.pm25 * 1.8)) - indoorPM10) - depRate_pm10);
+
+            // 温度
+            let totalInM3s = 0, energyIn = 0;
+            components.forEach(c => {
+                if (c.type === 'freshair') { let m3s = c.capacity / 3600; totalInM3s += m3s; let supplyT = Math.max(18, Math.min(28, outData.temp)); energyIn += m3s * supplyT; }
+                else if (isOutdoorOpening(c) && (c.flowDirection === 'in' || c.flowDirection === 'exchange')) { let m3s = c.flowRate / 3600; totalInM3s += m3s; energyIn += m3s * outData.temp; }
+            });
+            if (adjacentExchangeFlow > 0) { let m3s = adjacentExchangeFlow / 3600; totalInM3s += m3s; energyIn += m3s * C.ADJACENT_TEMP; }
+            let tDelta = 0;
+            let naturalInfiltrationM3s = C.NATURAL_ACH * Volume / 3600;
+            totalInM3s += naturalInfiltrationM3s; energyIn += naturalInfiltrationM3s * outData.temp;
+            if (totalInM3s > 0) { let avgInT = energyIn / totalInM3s; tDelta += (avgInT - indoorTemp) * Math.min(1, (totalInM3s / Volume) * dt); }
+            if (isHumanActive) tDelta += (100 * numOccupants / (1.2 * Volume * 1005)) * dt;
+            let aspectRatio = 1.5, roomW_m = Math.sqrt(roomArea / aspectRatio) * aspectRatio, roomH_m = roomArea / roomW_m;
+            let roomPerimeter = 2 * (roomW_m + roomH_m);
+            tDelta -= C.WALL_U_VALUE * roomPerimeter * roomHeight * C.WALL_AREA_FACTOR * (indoorTemp - outData.temp) / (1.2 * Volume * 1005) * dt;
+            if (acOn) {
+                let acEffect = 0;
+                if (acMode === 'cool' && indoorTemp > acTargetTemp) acEffect = -acCoolCapacity;
+                else if (acMode === 'heat' && indoorTemp < acTargetTemp) acEffect = acHeatCapacity;
+                else if (acMode === 'auto') {
+                    if (indoorTemp > acTargetTemp + 1) acEffect = -acCoolCapacity;
+                    else if (indoorTemp < acTargetTemp - 1) acEffect = acHeatCapacity;
+                }
+                let tempDiff = Math.abs(indoorTemp - acTargetTemp);
+                if (tempDiff < 2 && acEffect !== 0) acEffect *= tempDiff / 2;
+                tDelta += acEffect / (1.2 * Volume * 1005) * dt;
+            }
+            indoorTemp = Math.max(-20, Math.min(50, indoorTemp + tDelta));
+
+            // 湿度
+            let humidityDelta = 0;
+            if (isHumanActive) { const mpp = 40 / 3600 / 1000; humidityDelta += (mpp * numOccupants / (Volume * 1.2)) * 100 * dt; }
+            components.forEach(c => {
+                if (c.type === 'freshair') humidityDelta += (c.capacity / 3600) / Volume * (outData.humidity - indoorHumidity) * dt;
+                if (isOutdoorOpening(c) && (c.flowDirection === 'in' || c.flowDirection === 'exchange')) humidityDelta += (c.flowRate / 3600) / Volume * (outData.humidity - indoorHumidity) * dt;
+            });
+            if (adjacentExchangeFlow > 0) humidityDelta += (adjacentExchangeFlow / 3600) / Volume * (C.ADJACENT_HUMIDITY - indoorHumidity) * dt;
+            humidityDelta += (C.NATURAL_ACH / 3600) * (outData.humidity - indoorHumidity) * dt;
+            // ── v3.0.3: AC 制冷时始终除湿，压缩机停转时保留 30% 余效 ──
+            if (acOn && acMode === 'cool') {
+                let compActive = indoorTemp > acTargetTemp ? 1.0 : 0.3;
+                let dehumRate = compActive * 0.0005;
+                humidityDelta -= (indoorHumidity - 40) * dehumRate * dt;
+            }
+            indoorHumidity += humidityDelta;
+            indoorHumidity = Math.max(C.HUM_MIN, Math.min(C.HUM_MAX, indoorHumidity));
+
+            // CO₂
+            let co2Delta = 0;
+            const co2PerPerson = (0.018 * metabolicRate) / 3600;
+            if (isHumanActive) co2Delta += (co2PerPerson * numOccupants / Volume) * 1e6 * dt;
+            components.forEach(c => {
+                if (c.type === 'freshair') co2Delta += (c.capacity / 3600) / Volume * (C.CO2_OUTDOOR - indoorCO2) * dt;
+                if (isOutdoorOpening(c) && (c.flowDirection === 'in' || c.flowDirection === 'exchange')) co2Delta += (c.flowRate / 3600) / Volume * (C.CO2_OUTDOOR - indoorCO2) * dt;
+            });
+            if (adjacentExchangeFlow > 0) co2Delta += (adjacentExchangeFlow / 3600) / Volume * (C.CO2_ADJACENT - indoorCO2) * dt;
+            co2Delta += (C.NATURAL_ACH / 3600) * (C.CO2_OUTDOOR - indoorCO2) * dt;
+            indoorCO2 += co2Delta;
+            indoorCO2 = Math.max(C.CO2_MIN, Math.min(C.CO2_MAX, indoorCO2));
+
+            // TVOC
+            let tvocDelta = 0;
+            const tvocEmissionBase = C.TVOC_EMISSION_BASE / 3600, tvocDegradationRate = C.TVOC_DEGRADATION;
+            tvocDelta += tvocEmissionBase * (roomArea / 15) * dt;
+            if (isHumanActive) tvocDelta += (C.TVOC_EMISSION_HUMAN / 3600) * metabolicRate / 1.0 * dt;
+            components.forEach(c => {
+                if (c.type === 'freshair') tvocDelta += (c.capacity / 3600) / Volume * (C.TVOC_OUTDOOR_REF - indoorTVOC) * dt;
+                if (isOutdoorOpening(c) && (c.flowDirection === 'in' || c.flowDirection === 'exchange')) tvocDelta += (c.flowRate / 3600) / Volume * (C.TVOC_OUTDOOR_REF - indoorTVOC) * dt;
+            });
+            if (adjacentExchangeFlow > 0) tvocDelta += (adjacentExchangeFlow / 3600) / Volume * (C.TVOC_ADJACENT - indoorTVOC) * dt;
+            tvocDelta += (C.NATURAL_ACH / 3600) * (C.TVOC_OUTDOOR_REF - indoorTVOC) * dt;
+            tvocDelta -= indoorTVOC * tvocDegradationRate * dt;
+            indoorTVOC += tvocDelta;
+            indoorTVOC = Math.max(C.TVOC_MIN, Math.min(C.TVOC_MAX, indoorTVOC));
+
+            // PMV
+            PMV = calculatePMV(indoorTemp, indoorHumidity, metabolicRate, clothingInsulation);
+            PPD = calculatePPD(PMV);
+        }
+
+        function cancelGame() {
+            gameCancelFlag = true;
+            simPaused = false;
+            timeSpeed = 1;
+        }
+
+        // ====== 评分引擎 ======
+        function finishGame() {
+            showGamePhase('result');
+            if (gameTimeline.length === 0) { document.getElementById('gameResultTier').innerHTML = '<span class="text-slate-400">无数据</span>'; return; }
+
+            const tl = gameTimeline;
+            const N = tl.length;
+
+            // 1. 热舒适度 (25%)
+            let pmvOk = 0, ppdOk = 0, pmvExtreme = 0;
+            tl.forEach(s => { if (Math.abs(s.pmv) < 0.5) pmvOk++; if (s.ppd < 10) ppdOk++; if (Math.abs(s.pmv) > 2.0) pmvExtreme++; });
+            const thermalScore = Math.max(0, (pmvOk/N*60 + ppdOk/N*40) - (pmvExtreme/N*50));
+
+            // 2. 空气健康 (20%)
+            let co2Ok = 0, pmOk = 0, tvocOk = 0, dangerTime = 0;
+            tl.forEach(s => {
+                if (s.co2 < 800) co2Ok++; if (s.pm25 < 20) pmOk++; if (s.tvoc < 300) tvocOk++;
+                if (s.co2 > C.CO2_DANGER || s.pm25 > C.PM25_WARNING || s.tvoc > C.TVOC_WARNING) dangerTime++;
+            });
+            const airScore = Math.max(0, (co2Ok/N + pmOk/N + tvocOk/N)/3*100 - (dangerTime/N*80));
+
+            // 3. 能源效率 (20%)
+            const totalHours = gameDuration === '24h' ? 24 : gameDuration === '1w' ? 168 : 720;
+            const days = totalHours / 24;
+            const dailyEnergy = gameEnergyTotal / days;
+            const baseEnergy = currentMonthIdx >= 5 && currentMonthIdx <= 8 ? 8 : (currentMonthIdx >= 11 || currentMonthIdx <= 1 ? 10 : 3);
+            const energyScore = Math.max(0, Math.min(100, 100 - (dailyEnergy / baseEnergy) * 100));
+
+            // 4. 稳定性 (15%)
+            const temps = tl.map(s => s.temp), humids = tl.map(s => s.humid), co2s = tl.map(s => s.co2);
+            const mean = arr => arr.reduce((a,b)=>a+b,0)/arr.length;
+            const std = (arr, m) => Math.sqrt(arr.reduce((s,v)=>s+(v-m)*(v-m),0)/arr.length);
+            const tMean = mean(temps), hMean = mean(humids), cMean = mean(co2s);
+            const tStd = std(temps, tMean), hStd = std(humids, hMean), cStd = std(co2s, cMean);
+            const stabilityScore = ((Math.max(0,1-tStd/5.0) + Math.max(0,1-hStd/15.0) + Math.max(0,1-cStd/500)) / 3) * 100;
+
+            // 5. 健康安全 (10%)
+            let safetyPenalty = 0;
+            let co2DangerStreak = 0, pmDangerStreak = 0, tvocDangerStreak = 0;
+            tl.forEach(s => {
+                co2DangerStreak = s.co2 > C.CO2_DANGER ? co2DangerStreak + 1 : 0;
+                pmDangerStreak = s.pm25 > C.PM25_WARNING ? pmDangerStreak + 1 : 0;
+                tvocDangerStreak = s.tvoc > C.TVOC_WARNING ? tvocDangerStreak + 1 : 0;
+                // 检查持续危险（30分钟 @采样间隔）
+                const strokeThreshold = 30 / (gameDuration === '24h' ? 5 : gameDuration === '1w' ? 30 : 120);
+                if (co2DangerStreak >= strokeThreshold) { safetyPenalty += 15; co2DangerStreak = 0; }
+                if (pmDangerStreak >= Math.max(1, strokeThreshold/3)) { safetyPenalty += 15; pmDangerStreak = 0; }
+                if (tvocDangerStreak >= Math.max(1, strokeThreshold/3)) { safetyPenalty += 15; tvocDangerStreak = 0; }
+                if (s.temp > 32 || s.temp < 10) safetyPenalty += 10;
+                if (s.humid > 85 || s.humid < 15) safetyPenalty += 5;
+            });
+            const safetyScore = Math.max(0, Math.min(100, 100 - safetyPenalty));
+
+            // 6. 湿度平衡 (10%)
+            let humIdeal = 0, humOk = 0;
+            tl.forEach(s => { if (s.humid >= 40 && s.humid <= 60) humIdeal++; if (s.humid >= 30 && s.humid <= 70) humOk++; });
+            const humidScore = (humIdeal/N*70 + humOk/N*30);
+
+            // 综合总分
+            const totalScore = Math.round(
+                thermalScore * 0.25 + airScore * 0.20 + energyScore * 0.20 +
+                stabilityScore * 0.15 + safetyScore * 0.10 + humidScore * 0.10
+            );
+
+            // 段位
+            let tier = GAME_TIERS[GAME_TIERS.length-1];
+            for (let i = 0; i < GAME_TIERS.length; i++) { if (totalScore >= GAME_TIERS[i].min) { tier = GAME_TIERS[i]; break; } }
+
+            // 成就
+            gameAchievements = [];
+            if (!acOn && totalScore >= 80) gameAchievements.push('🌿 自然通风大师');
+            if (dailyEnergy < baseEnergy * 0.5 && totalScore >= 70) gameAchievements.push('⚡ 节能标兵');
+            if (tl.every(s => s.pm25 < 15) && tl.every(s => s.co2 < 600)) gameAchievements.push('🫁 纯净空气');
+            if (tStd < 1.0) gameAchievements.push('🌡️ 恒温控制');
+            if (totalScore >= 85) gameAchievements.push('🧠 策略家');
+            if ((currentMonthIdx === 6 || currentMonthIdx === 0) && totalScore >= 80) gameAchievements.push('🔥 极端生存');
+
+            // 渲染结果
+            document.getElementById('gameResultTier').innerHTML = `<span style="color:${tier.color}">${tier.tier} 级</span>`;
+            document.getElementById('gameResultTitle').innerText = tier.title;
+            const scoreNames = ['热舒适度', '空气健康', '能源效率', '稳定性', '健康安全', '湿度平衡'];
+            const scores = [thermalScore, airScore, energyScore, stabilityScore, safetyScore, humidScore];
+            const scoreColors = ['#fbbf24', '#4ade80', '#60a5fa', '#a78bfa', '#f87171', '#38bdf8'];
+            document.getElementById('gameResultScores').innerHTML = scoreNames.map((n, i) => `
+                <div>
+                    <div class="flex justify-between text-[10px] mb-0.5"><span class="text-slate-400">${n}</span><span class="font-mono" style="color:${scoreColors[i]}">${scores[i].toFixed(0)}</span></div>
+                    <div class="score-bar-bg"><div class="score-bar-fill" style="width:${scores[i]}%;background:${scoreColors[i]}"></div></div>
+                </div>
+            `).join('');
+            document.getElementById('gameResultEnergy').innerHTML = `日均 ${dailyEnergy.toFixed(1)} kWh（基准 ${baseEnergy} kWh/天）`;
+            document.getElementById('gameResultAchievements').innerHTML = gameAchievements.length > 0
+                ? gameAchievements.map(a => `<span class="achievement-badge bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${a}</span>`).join(' ')
+                : '<span class="text-[10px] text-slate-500">无成就解锁</span>';
+
+            // 建议
+            let suggestions = [];
+            if (thermalScore < 60) suggestions.push('热舒适度偏低，调节空调温度或增加风扇');
+            if (airScore < 60) suggestions.push('空气质量不佳，增加新风量或开窗通风');
+            if (energyScore < 50) suggestions.push('能耗偏高，尝试利用自然通风降低空调使用');
+            if (stabilityScore < 50) suggestions.push('环境波动大，避免频繁开关门窗或调节设备');
+            document.getElementById('gameResultSuggestion').innerHTML = suggestions.length > 0
+                ? '💡 ' + suggestions.join('；')
+                : '✨ 表现优秀，各方面指标均衡！';
+
+            // 恢复沙盘状态
+            simPaused = false;
+            timeSpeed = 1;
+        }
+
+        // ====== v4.0.2: 时间线图表 ======
+        function showGameCharts() {
+            document.getElementById('gameChartPanel').classList.remove('hidden');
+            drawGameChart('temp');  // 默认显示温度
+        }
+
+        function drawGameChart(metric) {
+            if (gameTimeline.length < 2) return;
+            const canvas = document.getElementById('gameChartCanvas');
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            const pad = { top: 20, right: 10, bottom: 25, left: 40 };
+            const pw = W - pad.left - pad.right, ph = H - pad.top - pad.bottom;
+
+            // 数据
+            const data = gameTimeline.map((s, i) => {
+                const hours = s.simMin / 60;
+                let val;
+                switch (metric) {
+                    case 'temp': val = s.temp; break;
+                    case 'co2': val = s.co2; break;
+                    case 'humid': val = s.humid; break;
+                    case 'pm25': val = s.pm25; break;
+                    case 'pmv': val = s.pmv; break;
+                    default: val = s.temp;
+                }
+                return { x: hours, y: val };
+            });
+
+            const yMin = Math.min(...data.map(d => d.y)) * 0.95;
+            const yMax = Math.max(...data.map(d => d.y)) * 1.05;
+            const yRange = yMax - yMin || 1;
+            const xMin = data[0].x, xMax = data[data.length-1].x;
+            const xRange = xMax - xMin || 1;
+
+            const toX = v => pad.left + (v - xMin) / xRange * pw;
+            const toY = v => pad.top + ph - (v - yMin) / yRange * ph;
+
+            // 背景
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, W, H);
+
+            // 网格
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 0.5;
+            for (let i = 0; i <= 4; i++) {
+                let y = pad.top + ph * i / 4;
+                ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+            }
+            for (let i = 0; i <= 5; i++) {
+                let x = pad.left + pw * i / 5;
+                ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, H - pad.bottom); ctx.stroke();
+            }
+
+            // 轴线
+            ctx.strokeStyle = '#475569'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, H - pad.bottom); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(pad.left, H - pad.bottom); ctx.lineTo(W - pad.right, H - pad.bottom); ctx.stroke();
+
+            // Y轴标签
+            const yLabels = { temp: '°C', co2: 'ppm', humid: '%', pm25: 'µg/m³', pmv: '' };
+            ctx.fillStyle = '#64748b'; ctx.font = '8px monospace'; ctx.textAlign = 'right';
+            for (let i = 0; i <= 4; i++) {
+                let v = yMin + yRange * i / 4;
+                ctx.fillText(v.toFixed(metric === 'co2'||metric==='pm25' ? 1 : 1) + yLabels[metric], pad.left - 3, toY(v) + 3);
+            }
+
+            // X轴标签（小时）
+            ctx.textAlign = 'center';
+            for (let i = 0; i <= 5; i++) {
+                let v = xMin + xRange * i / 5;
+                ctx.fillText(v.toFixed(1) + 'h', toX(v), H - pad.bottom + 12);
+            }
+
+            // 折线
+            const colors = { temp: '#fbbf24', co2: '#2dd4bf', humid: '#60a5fa', pm25: '#4ade80', pmv: '#22d3ee' };
+            ctx.strokeStyle = colors[metric] || '#fbbf24';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            data.forEach((d, i) => {
+                const px = toX(d.x), py = toY(d.y);
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+
+            // 数据点（每 10 个点标一个）
+            ctx.fillStyle = colors[metric] || '#fbbf24';
+            data.forEach((d, i) => {
+                if (i % Math.max(1, Math.floor(data.length/20)) === 0 || i === data.length-1) {
+                    ctx.beginPath(); ctx.arc(toX(d.x), toY(d.y), 2, 0, Math.PI*2); ctx.fill();
+                }
+            });
+
+            // 标题
+            const titles = { temp: '室内温度', co2: 'CO₂ 浓度', humid: '相对湿度', pm25: 'PM2.5', pmv: 'PMV 热舒适' };
+            ctx.fillStyle = '#94a3b8'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(titles[metric] + ' 时间曲线', W/2, 12);
+
+            // 高亮按钮
+            document.querySelectorAll('.game-chart-btn').forEach(b => {
+                b.className = 'game-chart-btn px-1 py-0.5 text-[9px] rounded bg-slate-800 text-slate-400 border border-slate-700 cursor-pointer';
+            });
+            const btnMap = { temp: 0, co2: 1, humid: 2, pm25: 3, pmv: 4 };
+            const btns = document.querySelectorAll('.game-chart-btn');
+            if (btns[btnMap[metric]]) btns[btnMap[metric]].className = 'game-chart-btn px-1 py-0.5 text-[9px] rounded border cursor-pointer font-bold';
         }
 
         // ==================== 环境同步 ====================
@@ -1257,15 +2283,16 @@
                 if ((c.type === 'fan' || c.type === 'circulator') && c.oscillate) {
                     if (c._baseAngle === undefined) c._baseAngle = c.angle !== undefined ? c.angle : 0;
                     if (c.type === 'circulator') {
-                        // 循环扇：顺时针 360° 连续旋转，固定真实时间速度，不随模拟倍率加速。
-                        c.oscAngle += CIRCULATOR_OSC_DEG_PER_SEC * BASE_FRAME_DT;
+                        // 循环扇：顺时针 360° 连续旋转，速度 = 360° / 周期(秒)
+                        let oscSpeed = 360 / circulatorOscPeriod;
+                        c.oscAngle += oscSpeed * BASE_FRAME_DT;
                         if (c.oscAngle >= 360) c.oscAngle -= 360;
                         const baseAngle = c._baseAngle !== undefined ? c._baseAngle : (c.angle || 0);
                         c.angle = (baseAngle + c.oscAngle) % 360;
                     } else {
-                        // 普通风扇：±45° 往返摆动。
+                        // 普通风扇：±45° 往返摆动，速度 = 摆幅 2×45°=90° / 周期(秒)
                         let maxAngle = 45;
-                        let oscSpeed = 1.5; // 度/秒，固定真实时间速度
+                        let oscSpeed = (2 * 45) / fanOscPeriod;
                         c.oscAngle += c.oscDir * oscSpeed * BASE_FRAME_DT;
                         if (Math.abs(c.oscAngle) >= maxAngle) {
                             c.oscDir *= -1;
@@ -1361,17 +2388,25 @@
                         facingSum += facingCoeff * (c.computedArea || 0);
                     }
                 });
-                // 净风压 = 风压 × 迎风系数 × 开口面积因子
-                windPressureEffect = windP * facingSum * 0.15;
+                // 净风压 = 风压 × 迎风系数（Cp 已包含 ±0.8～-0.5 范围）→ 移除多余的 0.15 缩放
+                windPressureEffect = windP * facingSum * 0.65;
             }
+
+            // ── v3.0: 热压效应 (Stack Effect) ──
+            // ΔP_stack = ρ₀ × g × H × (T_out - T_in) / T_out (Pa)
+            // 室内外温差始终驱动自然对流，小温差对应小压差（连续无阈值）
+            let stackPressure = 0;
+            let T_out_K = outData.temp + 273.15;
+            let T_in_K = indoorTemp + 273.15;
+            stackPressure = rho * 9.81 * roomHeight * (T_out_K - T_in_K) / T_out_K;
 
             if (totalVentilationArea > 0) {
                 let sign = netMechFlowM3s >= 0 ? 1 : -1;
                 let v = Math.abs(netMechFlowM3s) / (Cd * totalVentilationArea);
-                let targetP = sign * 0.5 * rho * (v * v) + windPressureEffect;
+                let targetP = sign * 0.5 * rho * (v * v) + windPressureEffect + stackPressure;
                 indoorPressure += (targetP - indoorPressure) * 0.12;
             } else {
-                let targetP = (mechanicalInflow - mechanicalOutflow) * 0.45 + windPressureEffect;
+                let targetP = (mechanicalInflow - mechanicalOutflow) * 0.45 + windPressureEffect + stackPressure;
                 targetP = Math.max(-130, Math.min(130, targetP));
                 indoorPressure += (targetP - indoorPressure) * 0.06;
             }
@@ -1381,17 +2416,29 @@
 
             components.forEach(c => {
                 if (isOutdoorOpening(c)) {
-                    let naturalVelocity = Math.max(0.025, (outData.windSpeed || outdoorWindSpeed || 0) * 0.10);
+                    // ── v3.0: 自然风速 = 风驱动 + 温差热压驱动 ──
+                    // 温差大时即使无风也有浮力驱动的自然对流
+                    let windDriven = Math.max(0.025, (outData.windSpeed || outdoorWindSpeed || 0) * 0.10);
+                    let tempDiff = Math.abs(indoorTemp - outData.temp);
+                    let tempDriven = Math.sqrt(tempDiff) * 0.04;  // 热压驱动流速 (m/s)
+                    let naturalVelocity = windDriven + tempDriven;
                     let naturalExchange = (c.computedArea || 0) * naturalVelocity * 3600;
-                    if (indoorPressure > 0.1) {
-                        c.flowVelocity = Cd * Math.sqrt((2 * Math.abs(indoorPressure)) / rho);
-                        c.flowRate = Math.max(c.computedArea * c.flowVelocity * 3600, naturalExchange); c.flowDirection = "out";
+                    // ── v3.0.1: 压力阈值 2.0 Pa（自然通风走双向交换）──
+                    // 只有强机械压差（>2Pa）才走单向流，弱压差时 exchange 为默认
+                    if (indoorPressure > 2.0) {
+                        // 强正压（排风扇抽风）→ 净出风，保留自然交换的 50%
+                        c.flowVelocity = Cd * Math.sqrt((2 * indoorPressure) / rho);
+                        c.flowRate = Math.max(c.computedArea * c.flowVelocity * 3600, naturalExchange * 0.5);
+                        c.flowDirection = "out";
                         totalEjectedFlow += c.flowRate;
-                    } else if (indoorPressure < -0.1) {
+                    } else if (indoorPressure < -2.0) {
+                        // 强负压（送风过剩）→ 净进风，保留自然交换的 50%
                         c.flowVelocity = Cd * Math.sqrt((2 * Math.abs(indoorPressure)) / rho);
-                        c.flowRate = Math.max(c.computedArea * c.flowVelocity * 3600, naturalExchange); c.flowDirection = "in";
+                        c.flowRate = Math.max(c.computedArea * c.flowVelocity * 3600, naturalExchange * 0.5);
+                        c.flowDirection = "in";
                         totalInjectedFlow += c.flowRate;
                     } else if (naturalExchange > 1) {
+                        // 弱压差（大多数自然通风场景）→ 双向交换
                         c.flowVelocity = naturalVelocity;
                         c.flowRate = naturalExchange;
                         c.flowDirection = "exchange";
@@ -1435,9 +2482,11 @@
             let depRate_pm10 = SETTLING_VS.pm10  * floorArea / Volume * dt * indoorPM10;
 
             // 更新室内浓度
-            indoorPM1_0  = Math.max(0, indoorPM1_0  + ((pm1Sources  - pm1Sinks)  / Volume) * dt - depRate_pm1);
-            indoorPM2_5  = Math.max(0, indoorPM2_5  + ((pm25Sources - pm25Sinks) / Volume) * dt - depRate_pm25);
-            indoorPM10   = Math.max(0, indoorPM10   + ((pm10Sources  - pm10Sinks)  / Volume) * dt - depRate_pm10);
+            // ── v3.0: 自然渗透 PM 交换（建筑围护结构穿透）──
+            let natInfPMRate = C.NATURAL_ACH / 3600 * dt;
+            indoorPM1_0  = Math.max(0, indoorPM1_0  + ((pm1Sources  - pm1Sinks)  / Volume) * dt + natInfPMRate * (outData.pm1_0 - indoorPM1_0) - depRate_pm1);
+            indoorPM2_5  = Math.max(0, indoorPM2_5  + ((pm25Sources - pm25Sinks) / Volume) * dt + natInfPMRate * (outData.pm25 - indoorPM2_5) - depRate_pm25);
+            indoorPM10   = Math.max(0, indoorPM10   + ((pm10Sources  - pm10Sinks)  / Volume) * dt + natInfPMRate * ((outData.pm10 || Math.round(outData.pm25*1.8)) - indoorPM10) - depRate_pm10);
 
             // 沉降到网格（单位：μg → 转换为 mg）
             updateDepositionGrid(depRate_pm1 * Volume * 0.001, depRate_pm25 * Volume * 0.001, depRate_pm10 * Volume * 0.001);
@@ -1465,49 +2514,101 @@
 
             if (maxLocalWindSpeed > RESUSPEND_THRESHOLD) {
                 let resuspendMass = 0;
+                let resuspendPM1 = 0, resuspendPM25 = 0;
                 // 遍历沉降网格，超过阈值区域再悬浮
                 for (let r = 0; r < DEPO_ROWS; r++) {
                     for (let c = 0; c < DEPO_COLS; c++) {
                         // 简化：所有网格均匀受风（实际应按距离衰减）
                         let cell = depoGrid[r][c];
+                        let totalDepo = cell.pm1 + cell.pm2_5 + cell.pm10;
+                        if (totalDepo <= 0) continue;
                         let excessV = maxLocalWindSpeed - RESUSPEND_THRESHOLD;
                         let resuspendable = cell.resuspendable; // mg
                         let resuspended = Math.min(resuspendable, resuspendable * RESUSPEND_RATE * excessV * 10);
+                        // ── v3.0: 按沉积比例分配再悬浮到三种粒径 ──
+                        let frac1 = cell.pm1 / totalDepo, frac25 = cell.pm2_5 / totalDepo, frac10 = cell.pm10 / totalDepo;
+                        let r1 = resuspended * frac1, r25 = resuspended * frac25, r10 = resuspended * frac10;
+                        cell.pm1 -= r1; cell.pm2_5 -= r25; cell.pm10 -= r10;
                         cell.resuspendable -= resuspended;
-                        cell.pm10 -= resuspended; // 从网格移除
-                        resuspendMass += resuspended;
+                        resuspendPM1 += r1; resuspendPM25 += r25; resuspendMass += resuspended;
                     }
                 }
-                // 再悬浮质量加回室内 PM10 浓度 (mg → µg/m³)
-                indoorPM10 += (resuspendMass * 1000) / Volume;
+                // 再悬浮质量加回室内浓度 (mg → µg/m³)
+                indoorPM1_0 += (resuspendPM1 * 1000) / Volume;
+                indoorPM2_5 += (resuspendPM25 * 1000) / Volume;
+                indoorPM10  += ((resuspendMass - resuspendPM1 - resuspendPM25) * 1000) / Volume;
                 totalResuspended += resuspendMass;
             }
 
             // 温度
             let totalInM3s = 0; let energyIn = 0;
             components.forEach(c => {
-                if (c.type === 'freshair') { let m3s = c.capacity / 3600; totalInM3s += m3s; energyIn += m3s * outData.temp; }
+                // ── v3.0: 新风送风温度 clamp（冬季不送冷风、夏季不送热风）──
+                if (c.type === 'freshair') { let m3s = c.capacity / 3600; totalInM3s += m3s; let supplyT = Math.max(18, Math.min(28, outData.temp)); energyIn += m3s * supplyT; }
                 else if (isOutdoorOpening(c) && (c.flowDirection === "in" || c.flowDirection === "exchange")) { let m3s = c.flowRate / 3600; totalInM3s += m3s; energyIn += m3s * outData.temp; }
             });
             if (adjacentExchangeFlow > 0) {
-                let adjacentTemp = 24.0;
                 let m3s = adjacentExchangeFlow / 3600;
                 totalInM3s += m3s;
-                energyIn += m3s * adjacentTemp;
+                energyIn += m3s * C.ADJACENT_TEMP;
             }
             let tDelta = 0;
+
+            // ── v3.0: 自然渗透（建筑气密性下限），即使门窗全关也有微量空气交换 ──
+            let naturalInfiltrationM3s = C.NATURAL_ACH * Volume / 3600;  // m³/s
+            totalInM3s += naturalInfiltrationM3s;
+            energyIn += naturalInfiltrationM3s * outData.temp;
+
             if (totalInM3s > 0) {
                 let avgInT = energyIn / totalInM3s;
                 tDelta += (avgInT - indoorTemp) * Math.min(1, (totalInM3s / Volume) * dt);
             }
-            if (isHumanActive) tDelta += (100 / (1.2 * Volume * 1005)) * dt;
+            if (isHumanActive) tDelta += (100 * numOccupants / (1.2 * Volume * 1005)) * dt;
+
+            // ── v3.0: 墙体热传导：室内→室外，使室温趋向室外温度 ──
+            // Q_wall = U × A × ΔT × dt → 温度变化 = Q / (ρ × V × cp)
+            // 墙面积：用真实房间尺寸（m）而非 Canvas 像素
+            let aspectRatio = 1.5; // 典型房间长宽比
+            let roomW_m = Math.sqrt(roomArea / aspectRatio) * aspectRatio;
+            let roomH_m = roomArea / roomW_m;
+            let roomPerimeter = 2 * (roomW_m + roomH_m);  // 外墙周长 m
+            let wallArea = roomPerimeter * roomHeight * C.WALL_AREA_FACTOR;  // 外墙面积 m²
+            let wallHeatLoss = C.WALL_U_VALUE * wallArea * (indoorTemp - outData.temp);  // W
+            tDelta -= wallHeatLoss / (1.2 * Volume * 1005) * dt;
+
+            // ── v3.0: 空调制冷/制热：向目标温度驱动 ──
+            let acPowerNow = 0;
+            if (acOn) {
+                let acEffect = 0;
+                if (acMode === 'cool' && indoorTemp > acTargetTemp) {
+                    acEffect = -acCoolCapacity;  // 制冷：带走热量（3500W）
+                } else if (acMode === 'heat' && indoorTemp < acTargetTemp) {
+                    acEffect = acHeatCapacity;   // 制热：增加热量（4200W 含电辅热）
+                } else if (acMode === 'auto') {
+                    if (indoorTemp > acTargetTemp + 1) acEffect = -acCoolCapacity;
+                    else if (indoorTemp < acTargetTemp - 1) acEffect = acHeatCapacity;
+                }
+                // 防止 overshoot：当室温接近目标时减弱效果
+                let tempDiff = Math.abs(indoorTemp - acTargetTemp);
+                if (tempDiff < 2 && acEffect !== 0) acEffect *= tempDiff / 2;  // 线性衰减
+                tDelta += acEffect / (1.2 * Volume * 1005) * dt;
+                acPowerNow = Math.abs(acEffect);
+            }
+            // 更新空调功率显示（每30帧刷新HUD显示以避免闪烁）
+            if (Math.floor(Date.now() / 500) !== Math.floor((Date.now() - 16) / 500)) {
+                updateACPowerDisplay(acPowerNow);
+            }
+
             indoorTemp += tDelta;
+            indoorTemp = Math.max(-20, Math.min(50, indoorTemp));  // ── v3.0: 温度绝对边界 clamp ──
 
             // 湿度
             let humidityDelta = 0;
             const rho_air = 1.2;
             if (isHumanActive) {
-                humidityDelta += (0.000015 / (Volume * rho_air * 0.018)) * 100 * dt;
+                // 成人静坐散湿 ≈ 40 g/h = 1.11e-5 kg/s（修正：原被低估 ~30 倍）
+                const moisturePerPerson = 40 / 3600 / 1000; // kg/s
+                humidityDelta += (moisturePerPerson * numOccupants / (Volume * rho_air)) * 100 * dt;
             }
             components.forEach(c => {
                 if (c.type === 'freshair') {
@@ -1518,43 +2619,60 @@
                 }
             });
             if (adjacentExchangeFlow > 0) {
-                const adjacentHumidity = 55;
-                humidityDelta += (adjacentExchangeFlow / 3600) / Volume * (adjacentHumidity - indoorHumidity) * dt;
+                humidityDelta += (adjacentExchangeFlow / 3600) / Volume * (C.ADJACENT_HUMIDITY - indoorHumidity) * dt;
             }
-            humidityDelta += (50 - indoorHumidity) * 0.00008 * dt;
+            // ── v3.0: 自然渗透湿度交换 ──
+            humidityDelta += (C.NATURAL_ACH / 3600) * (outData.humidity - indoorHumidity) * dt;
+
+            // ── v3.0.3: AC 制冷时始终除湿，压缩机停转时保留 30% 余效 ──
+            if (acOn && acMode === 'cool') {
+                let compActive = acPowerNow > 0 ? (acPowerNow / acCoolCapacity) : 0.3;
+                let dehumRate = compActive * 0.0005;
+                humidityDelta -= (indoorHumidity - 40) * dehumRate * dt;
+            }
+
             indoorHumidity += humidityDelta;
-            indoorHumidity = Math.max(10, Math.min(95, indoorHumidity));
+            indoorHumidity = Math.max(C.HUM_MIN, Math.min(C.HUM_MAX, indoorHumidity));
 
             // CO₂
             let co2Delta = 0;
             // 静坐成人约 18 L/h CO₂；按 met 线性缩放。封闭 43.5m³ 房间约 +414ppm/h/人。
             const co2PerPerson = (0.018 * metabolicRate) / 3600;
             if (isHumanActive) {
-                co2Delta += (co2PerPerson / Volume) * 1e6 * dt;
+                co2Delta += (co2PerPerson * numOccupants / Volume) * 1e6 * dt;
             }
             components.forEach(c => {
                 if (c.type === 'freshair') {
-                    co2Delta += (c.capacity / 3600) / Volume * (420 - indoorCO2) * dt;
+                    co2Delta += (c.capacity / 3600) / Volume * (C.CO2_OUTDOOR - indoorCO2) * dt;
                 }
                 if (isOutdoorOpening(c) && (c.flowDirection === 'in' || c.flowDirection === 'exchange')) {
-                    co2Delta += (c.flowRate / 3600) / Volume * (420 - indoorCO2) * dt;
+                    co2Delta += (c.flowRate / 3600) / Volume * (C.CO2_OUTDOOR - indoorCO2) * dt;
                 }
             });
             if (adjacentExchangeFlow > 0) {
-                const adjacentCO2 = 650;
-                co2Delta += (adjacentExchangeFlow / 3600) / Volume * (adjacentCO2 - indoorCO2) * dt;
+                co2Delta += (adjacentExchangeFlow / 3600) / Volume * (C.CO2_ADJACENT - indoorCO2) * dt;
             }
+            // ── v3.0: 自然渗透 CO₂ 交换 ──
+            co2Delta += (C.NATURAL_ACH / 3600) * (C.CO2_OUTDOOR - indoorCO2) * dt;
             indoorCO2 += co2Delta;
-            indoorCO2 = Math.max(400, Math.min(5000, indoorCO2));
+            indoorCO2 = Math.max(C.CO2_MIN, Math.min(C.CO2_MAX, indoorCO2));
+
+            // ── v2.9: CO₂ 历史趋势记录 ──
+            // 每帧 push，保持最近 60 秒（约 3600 帧 @60fps）
+            let tNow = Date.now() / 1000;
+            co2History.push({ time: tNow, co2: indoorCO2 });
+            let cutoff = tNow - 60;
+            while (co2History.length > 0 && co2History[0].time < cutoff) {
+                co2History.shift();
+            }
 
             // ── REQ-22: TVOC 模拟 ──
             // 源项: ① 材料持续散发 (~80 µg/m³·h 基线) ② 人体生物散发 (代谢相关, ~60 µg/m³·h @1.0 met)
             // 汇项: ① 新风/通风稀释 ② 自然降解 (半衰期 ~2h = 9.6e-5 s⁻¹)
             let tvocDelta = 0;
-            const tvocEmissionBase = 80 / 3600;           // 材料本底散发 (µg/m³·s)
-            const tvocEmissionHuman = 60 / 3600;          // 单人散发 (µg/m³·s)
-            const tvocDegradationRate = 9.6e-5;           // 自然降解速率 (s⁻¹)
-            const tvocOutdoorRef = 80.0;                  // 室外 TVOC 参考浓度 (µg/m³)
+            const tvocEmissionBase = C.TVOC_EMISSION_BASE / 3600;      // 材料本底散发 (µg/m³·s)
+            const tvocEmissionHuman = C.TVOC_EMISSION_HUMAN / 3600;   // 单人散发 (µg/m³·s)
+            const tvocDegradationRate = C.TVOC_DEGRADATION;           // 自然降解速率 (s⁻¹)
 
             // 材料散发 + 人体散发(与代谢率相关)
             tvocDelta += tvocEmissionBase * (roomArea / 15) * dt;      // 面积比例缩放
@@ -1564,21 +2682,22 @@
             // 新风/通风去除 (与 CO₂ 相同机制)
             components.forEach(c => {
                 if (c.type === 'freshair') {
-                    tvocDelta += (c.capacity / 3600) / Volume * (tvocOutdoorRef - indoorTVOC) * dt;
+                    tvocDelta += (c.capacity / 3600) / Volume * (C.TVOC_OUTDOOR_REF - indoorTVOC) * dt;
                 }
                 if (isOutdoorOpening(c) && (c.flowDirection === 'in' || c.flowDirection === 'exchange')) {
-                    tvocDelta += (c.flowRate / 3600) / Volume * (tvocOutdoorRef - indoorTVOC) * dt;
+                    tvocDelta += (c.flowRate / 3600) / Volume * (C.TVOC_OUTDOOR_REF - indoorTVOC) * dt;
                 }
             });
             if (adjacentExchangeFlow > 0) {
-                const adjacentTVOC = 260;
-                tvocDelta += (adjacentExchangeFlow / 3600) / Volume * (adjacentTVOC - indoorTVOC) * dt;
+                tvocDelta += (adjacentExchangeFlow / 3600) / Volume * (C.TVOC_ADJACENT - indoorTVOC) * dt;
             }
+            // ── v3.0: 自然渗透 TVOC 交换 ──
+            tvocDelta += (C.NATURAL_ACH / 3600) * (C.TVOC_OUTDOOR_REF - indoorTVOC) * dt;
             // 自然降解
             tvocDelta -= indoorTVOC * tvocDegradationRate * dt;
 
             indoorTVOC += tvocDelta;
-            indoorTVOC = Math.max(10, Math.min(5000, indoorTVOC));
+            indoorTVOC = Math.max(C.TVOC_MIN, Math.min(C.TVOC_MAX, indoorTVOC));
 
             // PMV/PPD
             PMV = calculatePMV(indoorTemp, indoorHumidity, metabolicRate, clothingInsulation);
@@ -1608,9 +2727,9 @@
             if (pm1El) pm1El.innerHTML = `${indoorPM1_0.toFixed(0)}`;
             if (pm10El) pm10El.innerHTML = `${indoorPM10.toFixed(0)}`;
             // PM1.0 颜色
-            if (pm1El) pm1El.className = indoorPM1_0 > 50 ? 'text-lg font-bold font-mono text-rose-400' : 'text-lg font-bold font-mono text-sky-400';
+            if (pm1El) pm1El.className = indoorPM1_0 > C.PM25_CAUTION ? 'text-lg font-bold font-mono text-rose-400' : 'text-lg font-bold font-mono text-sky-400';
             // PM10 颜色
-            if (pm10El) pm10El.className = indoorPM10 > 75 ? 'text-lg font-bold font-mono text-rose-400' : 'text-lg font-bold font-mono text-amber-400';
+            if (pm10El) pm10El.className = indoorPM10 > C.PM25_WARNING ? 'text-lg font-bold font-mono text-rose-400' : 'text-lg font-bold font-mono text-amber-400';
             document.getElementById('hudTemp').innerHTML = `${indoorTemp.toFixed(1)} <span class="text-xs font-normal text-slate-400">°C</span>`;
             document.getElementById('hudPressure').innerHTML = `${indoorPressure.toFixed(2)} <span class="text-xs font-normal text-slate-400">Pa</span>`;
 
@@ -1622,7 +2741,7 @@
             const co2Elem = document.getElementById('hudCO2');
             if (co2Elem) {
                 co2Elem.innerHTML = `${indoorCO2.toFixed(0)} <span class="text-[10px] font-normal text-slate-400">ppm</span>`;
-                if (indoorCO2 > 1000) co2Elem.parentElement.parentElement.classList.add('border-red-500/50');
+                if (indoorCO2 > C.CO2_WARNING) co2Elem.parentElement.parentElement.classList.add('border-red-500/50');
                 else co2Elem.parentElement.parentElement.classList.remove('border-red-500/50');
             }
 
@@ -1633,8 +2752,8 @@
                 tvocElem.innerHTML = `${indoorTVOC.toFixed(0)} <span class="text-[9px] text-slate-500">µg/m³</span>`;
                 let fi = calculateFreshnessIndex();
                 tvocElem.className = `text-xs font-mono`;
-                if (indoorTVOC > 1000) tvocElem.classList.add('text-rose-400');
-                else if (indoorTVOC > 500) tvocElem.classList.add('text-amber-400');
+                if (indoorTVOC > C.TVOC_WARNING) tvocElem.classList.add('text-rose-400');
+                else if (indoorTVOC > C.TVOC_CAUTION) tvocElem.classList.add('text-amber-400');
                 else tvocElem.classList.add('text-purple-400');
             }
             if (tvocGrade) {
@@ -1657,8 +2776,8 @@
 
             const badge = document.getElementById('hudAqiBadge');
             let worstPM = Math.max(indoorPM2_5, indoorPM10 * 0.6); // PM10 权重较低
-            if (worstPM <= 35) { badge.className = "px-2 py-0.5 text-[10px] font-bold rounded col-span-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"; badge.innerText = "空气优"; }
-            else if (worstPM <= 75) { badge.className = "px-2 py-0.5 text-[10px] font-bold rounded col-span-1 bg-amber-500/20 text-amber-400 border border-amber-500/30"; badge.innerText = "良/轻度"; }
+            if (worstPM <= C.PM25_CAUTION) { badge.className = "px-2 py-0.5 text-[10px] font-bold rounded col-span-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"; badge.innerText = "空气优"; }
+            else if (worstPM <= C.PM25_WARNING) { badge.className = "px-2 py-0.5 text-[10px] font-bold rounded col-span-1 bg-amber-500/20 text-amber-400 border border-amber-500/30"; badge.innerText = "良/轻度"; }
             else { badge.className = "px-2 py-0.5 text-[10px] font-bold rounded col-span-1 bg-rose-500/20 text-rose-400 border border-rose-500/30"; badge.innerText = "室内污染"; }
 
             const pState = document.getElementById('hudPressureState');
@@ -1684,6 +2803,11 @@
             if (pm1l) pm1l.innerText = indoorPM1_0.toFixed(0) + ' µg/m³';
             if (pm25l) pm25l.innerText = indoorPM2_5.toFixed(0) + ' µg/m³';
             if (pm10l) pm10l.innerText = indoorPM10.toFixed(0) + ' µg/m³';
+            // v2.8: 湿度/CO₂粒子标签
+            let hpl = document.getElementById('humidityParticleLabel');
+            let cpl = document.getElementById('co2ParticleLabel');
+            if (hpl) hpl.innerText = indoorHumidity.toFixed(0) + ' %RH';
+            if (cpl) cpl.innerText = indoorCO2.toFixed(0) + ' ppm';
             if (tdl) tdl.innerText = getTotalDeposition().toFixed(1) + ' mg';
             if (rsl) rsl.innerText = totalResuspended.toFixed(1) + ' mg';
         }
@@ -1703,6 +2827,8 @@
                 pmv: 0.5, ppd: 10, met: 1.0, clo: 0.5,
                 hour: 14, day: 1, pressure: 2.0,
                 windSpeed: 2.5, windDir: 190, windManual: false,
+                numOccupants: 1, circulatorOscPeriod: 30, fanOscPeriod: 30,
+                acOn: true, acTargetTemp: 26, acMode: 'cool',
                 components: [
                     {id:"w1",type:"window",side:"top",posRatio:0.5,width:120,height:140,openAngle:10},
                     {id:"d1",type:"door",side:"left",posRatio:0.7,width:90,height:200,openAngle:5},
@@ -1722,7 +2848,9 @@
                 pm1: 15, pm2_5: 35, pm10: 45,
                 pmv: -0.8, ppd: 19, met: 1.0, clo: 1.0,
                 hour: 8, day: 1, pressure: 1.5,
-                windSpeed: 2.8, windDir: 10, windManual: false,
+                windSpeed: 2.8, windDir: 10,                 windManual: false,
+                numOccupants: 1, circulatorOscPeriod: 30, fanOscPeriod: 30,
+                acOn: true, acTargetTemp: 20, acMode: 'heat',
                 components: [
                     {id:"w1",type:"window",side:"top",posRatio:0.5,width:120,height:140,openAngle:5},
                     {id:"d1",type:"door",side:"left",posRatio:0.7,width:90,height:200,openAngle:0},
@@ -1742,7 +2870,9 @@
                 pm1: 10, pm2_5: 25, pm10: 30,
                 pmv: 2.1, ppd: 80, met: 1.0, clo: 0.5,
                 hour: 16, day: 1, pressure: 3.0,
-                windSpeed: 2.5, windDir: 180, windManual: false,
+                windSpeed: 2.5, windDir: 180,                 windManual: false,
+                numOccupants: 1, circulatorOscPeriod: 30, fanOscPeriod: 30,
+                acOn: false, acTargetTemp: 24, acMode: 'cool',
                 components: [
                     {id:"w1",type:"window",side:"top",posRatio:0.5,width:120,height:140,openAngle:0},
                     {id:"d1",type:"door",side:"left",posRatio:0.7,width:90,height:200,openAngle:0},
@@ -1762,7 +2892,9 @@
                 pm1: 8, pm2_5: 20, pm10: 25,
                 pmv: -0.2, ppd: 6, met: 1.0, clo: 0.7,
                 hour: 10, day: 1, pressure: 0.0,
-                windSpeed: 2.5, windDir: 135, windManual: false,
+                windSpeed: 2.5, windDir: 135,                 windManual: false,
+                numOccupants: 1, circulatorOscPeriod: 30, fanOscPeriod: 30,
+                acOn: false, acTargetTemp: 24, acMode: 'cool',
                 components: [
                     {id:"w1",type:"window",side:"top",posRatio:0.5,width:120,height:140,openAngle:90},
                     {id:"d1",type:"door",side:"left",posRatio:0.7,width:90,height:200,openAngle:30},
@@ -1779,7 +2911,9 @@
                 pm1: 6, pm2_5: 12, pm10: 15,
                 pmv: -0.3, ppd: 7, met: 0.7, clo: 0.3,
                 hour: 23, day: 1, pressure: 1.0,
-                windSpeed: 1.5, windDir: 190, windManual: false,
+                windSpeed: 1.5, windDir: 190,                 windManual: false,
+                numOccupants: 1, circulatorOscPeriod: 30, fanOscPeriod: 30,
+                acOn: false, acTargetTemp: 24, acMode: 'cool',
                 components: [
                     {id:"w1",type:"window",side:"top",posRatio:0.5,width:120,height:140,openAngle:0},
                     {id:"d1",type:"door",side:"left",posRatio:0.7,width:90,height:200,openAngle:0},
@@ -1797,6 +2931,8 @@
                 temp: 24.0, humid: 55, co2: 420, tvoc: 150,
                 pm1: 5, pm2_5: 10, pm10: 15,
                 windSpeed: 3.0, windDir: 180, windManual: true,
+                numOccupants: 1, circulatorOscPeriod: 30, fanOscPeriod: 30,
+                acOn: false, acTargetTemp: 24, acMode: 'cool',
                 pmv: 0.0, ppd: 5, met: 1.0, clo: 0.5,
                 hour: 12, day: 1, pressure: 8.0,
                 components: [
@@ -1815,6 +2951,8 @@
                 temp: 22.0, humid: 45, co2: 1000, tvoc: 800,
                 pm1: 3, pm2_5: 8, pm10: 10,
                 windSpeed: 2.0, windDir: 45, windManual: false,
+                numOccupants: 1, circulatorOscPeriod: 30, fanOscPeriod: 30,
+                acOn: false, acTargetTemp: 24, acMode: 'cool',
                 pmv: -0.1, ppd: 5, met: 1.0, clo: 1.0,
                 hour: 10, day: 1, pressure: 0.0,
                 components: [
@@ -1833,6 +2971,8 @@
                 temp: 21.0, humid: 50, co2: 700, tvoc: 300,
                 pm1: 60, pm2_5: 150, pm10: 200,
                 windSpeed: 3.5, windDir: 0, windManual: true,
+                numOccupants: 1, circulatorOscPeriod: 30, fanOscPeriod: 30,
+                acOn: false, acTargetTemp: 24, acMode: 'cool',
                 pmv: -0.5, ppd: 11, met: 1.0, clo: 1.0,
                 hour: 12, day: 1, pressure: 10.0,
                 components: [
@@ -1866,6 +3006,20 @@
                 outdoorWindSpeed: preset.windSpeed !== undefined ? preset.windSpeed : 2.5,
                 outdoorWindDirection: preset.windDir !== undefined ? preset.windDir : 180,
                 windManualOverride: preset.windManual !== undefined ? preset.windManual : false,
+                // v2.8: 粒子密度 + 图层开关 (预设默认: medium / 全开)
+                particleDensityLevel: 'medium',
+                showParticleLayer: true,
+                showFanArrowLayer: true,
+                showHeatmapLayer: true,
+                showOutdoorWindLayer: true,
+                // v2.9: 多人CO₂ + 摇头周期
+                numOccupants: preset.numOccupants !== undefined ? preset.numOccupants : 1,
+                circulatorOscPeriod: preset.circulatorOscPeriod !== undefined ? preset.circulatorOscPeriod : 30,
+                fanOscPeriod: preset.fanOscPeriod !== undefined ? preset.fanOscPeriod : 30,
+                // v3.0: 空调参数
+                acOn: preset.acOn !== undefined ? preset.acOn : false,
+                acTargetTemp: preset.acTargetTemp !== undefined ? preset.acTargetTemp : 24,
+                acMode: preset.acMode !== undefined ? preset.acMode : 'cool',
                 PMV: preset.pmv,
                 PPD: preset.ppd,
                 metabolicRate: preset.met,
@@ -1965,9 +3119,9 @@ function initDepositionGrid() {
             const rows = 10;
             const cellW = roomW / cols;
             const cellH = roomH / rows;
-            const tempStress = clamp((indoorTemp - 24) / 8, -1, 1);
-            const humidityStress = clamp((indoorHumidity - 50) / 35, -1, 1);
-            const pmStress = clamp((indoorPM2_5 - 25) / 55, 0, 1);
+            const tempStress = clamp((indoorTemp - C.TEMP_COMFORT_MAX) / 8, -1, 1);
+            const humidityStress = clamp((indoorHumidity - C.HUM_IDEAL) / 35, -1, 1);
+            const pmStress = clamp((indoorPM2_5 - C.PM25_CAUTION) / 55, 0, 1);
 
             for (let r = 0; r < rows; r++) {
                 for (let c = 0; c < cols; c++) {
@@ -2075,12 +3229,78 @@ function initDepositionGrid() {
         function setHeatmapMode(mode) {
             heatmapMode = ['off', 'deposition', 'indoor', 'outdoor'].includes(mode) ? mode : 'off';
             showHeatmap = heatmapMode !== 'off';
+            // ── v3.0.2: 选择非 off 模式时自动开启图层，消除双控冲突 ──
+            if (heatmapMode !== 'off') showHeatmapLayer = true;
             updateHeatmapBtn();
+            updateLayerBtns();  // 同步图层按钮状态
+        }
+
+        // ====== v2.8: 粒子密度控制 ======
+        const DENSITY_MAP = { low: 200, medium: 620, high: 1000 };
+        const DENSITY_LABELS = { low: '低(200)', medium: '中(620)', high: '高(1000)' };
+
+        function setParticleDensity(level) {
+            if (!DENSITY_MAP[level]) return;
+            particleDensityLevel = level;
+            particleMaxCount = DENSITY_MAP[level];
+            updateDensityBtn();
+        }
+
+        function updateDensityBtn() {
+            const levels = ['low', 'medium', 'high'];
+            const btnIds = ['densityLowBtn', 'densityMedBtn', 'densityHighBtn'];
+            levels.forEach((lvl, i) => {
+                const btn = document.getElementById(btnIds[i]);
+                if (!btn) return;
+                btn.className = lvl === particleDensityLevel
+                    ? "text-[10px] px-1 py-0.5 rounded border transition cursor-pointer bg-cyan-500/20 text-cyan-300 border-cyan-500/30"
+                    : "text-[10px] px-1 py-0.5 rounded border transition cursor-pointer bg-slate-800 text-slate-500 border-slate-700 hover:bg-slate-700 hover:text-slate-300";
+            });
+            const label = document.getElementById('densityLabel');
+            if (label) label.innerText = DENSITY_LABELS[particleDensityLevel];
+        }
+
+        // ====== v2.8: 图层开关 ======
+        function toggleLayer(layerVar) {
+            // 切换全局变量
+            if (layerVar === 'showParticleLayer') showParticleLayer = !showParticleLayer;
+            else if (layerVar === 'showFanArrowLayer') showFanArrowLayer = !showFanArrowLayer;
+            else if (layerVar === 'showHeatmapLayer') {
+                showHeatmapLayer = !showHeatmapLayer;
+                // ── v3.0.2: 开启图层时若模式为 off，自动切换到 deposition ──
+                if (showHeatmapLayer && heatmapMode === 'off') {
+                    setHeatmapMode('deposition');
+                    return;  // setHeatmapMode 已调用 updateLayerBtns
+                }
+            }
+            else if (layerVar === 'showOutdoorWindLayer') showOutdoorWindLayer = !showOutdoorWindLayer;
+            updateLayerBtns();
+        }
+
+        function updateLayerBtns() {
+            const layers = [
+                ['showParticleLayer', 'layerParticleBtn'],
+                ['showFanArrowLayer', 'layerFanArrowBtn'],
+                ['showHeatmapLayer', 'layerHeatmapBtn'],
+                ['showOutdoorWindLayer', 'layerOutdoorWindBtn']
+            ];
+            layers.forEach(([varName, btnId]) => {
+                const btn = document.getElementById(btnId);
+                if (!btn) return;
+                let isActive = false;
+                if (varName === 'showParticleLayer') isActive = showParticleLayer;
+                else if (varName === 'showFanArrowLayer') isActive = showFanArrowLayer;
+                else if (varName === 'showHeatmapLayer') isActive = showHeatmapLayer;
+                else if (varName === 'showOutdoorWindLayer') isActive = showOutdoorWindLayer;
+                btn.className = isActive
+                    ? "text-[10px] px-1 py-0.5 rounded border transition cursor-pointer bg-cyan-500/20 text-cyan-300 border-cyan-500/30"
+                    : "text-[10px] px-1 py-0.5 rounded border transition cursor-pointer bg-slate-800 text-slate-500 border-slate-700";
+            });
         }
 
         // ==================== 粒子系统 ====================
         function updateParticles(isHumanActive) {
-            const max = 620;
+            const max = particleMaxCount;
             if (particles.length < max && Math.random() < 0.96) {
                 let inlets = [];
                 components.forEach(c => {
@@ -2120,7 +3340,7 @@ function initDepositionGrid() {
             // ── v2.7: 生成室外 PM 粒子 ──
             const outWind = getOutdoorData();
             let outdoorPartCount = particles.filter(p => p.isOutdoor).length;
-            let maxOutdoor = 90;
+            let maxOutdoor = outdoorMaxCounts[particleDensityLevel] || 90;
             if (outdoorPartCount < maxOutdoor && Math.random() < 0.22) {
                 let opm = outWind.pm25;
                 let spawnCount = Math.max(1, Math.floor(opm / 20));
@@ -2142,6 +3362,51 @@ function initDepositionGrid() {
                         life: 100 + Math.random() * 150,
                         type: 'outdoor',
                         isOutdoor: true
+                    });
+                }
+            }
+
+            // ── v2.8: 湿度粒子 (indoorHumidity > 60%) ──
+            if (indoorHumidity > C.HUM_HIGH_THRESHOLD && particles.length < max) {
+                let humidProb = (indoorHumidity - C.HUM_HIGH_THRESHOLD) / 30 * 0.15;
+                if (Math.random() < humidProb) {
+                    particles.push({
+                        x: roomX + 10 + Math.random() * (roomW - 20),
+                        y: roomY + 10 + Math.random() * (roomH - 20),
+                        vx: (Math.random() - 0.5) * 0.3,
+                        vy: (Math.random() - 0.5) * 0.3 - 0.08,
+                        life: 120 + Math.random() * 100,
+                        type: 'humidity',
+                        isOutdoor: false
+                    });
+                }
+            }
+
+            // ── v2.8: CO₂粒子 (indoorCO2 > 600 ppm) ──
+            if (indoorCO2 > C.CO2_GOOD && particles.length < max) {
+                let co2Prob = (indoorCO2 - C.CO2_GOOD) / 1000 * 0.12;
+                if (Math.random() < co2Prob) {
+                    // 优先在人体位置附近生成
+                    let activeHumans = components.filter(c => c.type === 'human');
+                    let spawnX, spawnY;
+                    if (activeHumans.length > 0) {
+                        let human = activeHumans[Math.floor(Math.random() * activeHumans.length)];
+                        spawnX = human.x + (Math.random() - 0.5) * 30;
+                        spawnY = human.y + (Math.random() - 0.5) * 30;
+                        // 确保在房间内
+                        spawnX = Math.max(roomX + 10, Math.min(roomX + roomW - 10, spawnX));
+                        spawnY = Math.max(roomY + 10, Math.min(roomY + roomH - 10, spawnY));
+                    } else {
+                        spawnX = roomX + 10 + Math.random() * (roomW - 20);
+                        spawnY = roomY + 10 + Math.random() * (roomH - 20);
+                    }
+                    particles.push({
+                        x: spawnX, y: spawnY,
+                        vx: (Math.random() - 0.5) * 0.2,
+                        vy: (Math.random() - 0.5) * 0.2,
+                        life: 200 + Math.random() * 150,
+                        type: 'co2',
+                        isOutdoor: false
                     });
                 }
             }
@@ -2216,14 +3481,22 @@ function initDepositionGrid() {
                 } else {
                     let b = 6;
                     if (p.x < roomX + b || p.x > roomX + roomW - b || p.y < roomY + b || p.y > roomY + roomH - b) {
-                        let esc = false;
-                        components.forEach(c => { if (isOutdoorOpening(c)) { if (Math.hypot(c.x - p.x, c.y - p.y) < (c.width * 0.45)) esc = true; } });
-                        if (!esc) {
-                            if (p.x < roomX + b) { p.x = roomX + b; p.vx *= -0.4; }
-                            if (p.x > roomX + roomW - b) { p.x = roomX + roomW - b; p.vx *= -0.4; }
-                            if (p.y < roomY + b) { p.y = roomY + b; p.vy *= -0.4; }
-                            if (p.y > roomY + roomH - b) { p.y = roomY + roomH - b; p.vy *= -0.4; }
-                        } else { outFlag = true; }
+                        // v2.8: humidity/co2 粒子不从门窗流出，遇墙反弹
+                        if (p.type === 'humidity' || p.type === 'co2') {
+                            if (p.x < roomX + b) { p.x = roomX + b; p.vx *= -0.5; }
+                            if (p.x > roomX + roomW - b) { p.x = roomX + roomW - b; p.vx *= -0.5; }
+                            if (p.y < roomY + b) { p.y = roomY + b; p.vy *= -0.5; }
+                            if (p.y > roomY + roomH - b) { p.y = roomY + roomH - b; p.vy *= -0.5; }
+                        } else {
+                            let esc = false;
+                            components.forEach(c => { if (isOutdoorOpening(c)) { if (Math.hypot(c.x - p.x, c.y - p.y) < (c.width * 0.45)) esc = true; } });
+                            if (!esc) {
+                                if (p.x < roomX + b) { p.x = roomX + b; p.vx *= -0.4; }
+                                if (p.x > roomX + roomW - b) { p.x = roomX + roomW - b; p.vx *= -0.4; }
+                                if (p.y < roomY + b) { p.y = roomY + b; p.vy *= -0.4; }
+                                if (p.y > roomY + roomH - b) { p.y = roomY + roomH - b; p.vy *= -0.4; }
+                            } else { outFlag = true; }
+                        }
                     }
                 }
                 if (p.life <= 0 || outFlag) particles.splice(index, 1);
@@ -2251,13 +3524,32 @@ function initDepositionGrid() {
             { min: 0,  label: '污浊', emoji: '☠️', color: '#f87171', textColor: '#fca5a5' }
         ];
 
+        // ====== v2.9: CO₂ 趋势分析 ======
+        function getCO2Trend() {
+            // 计算最近 30 秒变化率 (ppm/min)
+            if (co2History.length < 2) return 0;
+            let now = co2History[co2History.length - 1];
+            let threshold = now.time - 30;
+            let oldEntry = co2History[0];
+            for (let i = 0; i < co2History.length; i++) {
+                if (co2History[i].time >= threshold) {
+                    oldEntry = co2History[i];
+                    break;
+                }
+            }
+            let dtSec = now.time - oldEntry.time;
+            if (dtSec <= 0) return 0;
+            let dCO2 = now.co2 - oldEntry.co2;
+            return (dCO2 / dtSec) * 60; // ppm/min
+        }
+
         function calculateFreshnessIndex() {
-            // TVOC 评分 (0-100): 50→100, 2000→0
-            let tvocScore = Math.max(0, 100 - (indoorTVOC / 2000) * 100);
-            // CO₂ 评分 (0-100): 400→100, 2000→0
-            let co2Fresh = Math.max(0, 100 - ((indoorCO2 - 400) / 1600) * 100);
-            // 湿度适配 (偏离 50% 衰减)
-            let humFresh = Math.max(0, 100 * (1 - Math.pow(Math.abs(indoorHumidity - 50) / 40, 2)));
+            // TVOC 评分 (0-100): TVOC_CAUTION=500→100, TVOC_DANGER=2000→0
+            let tvocScore = Math.max(0, 100 - (indoorTVOC / C.TVOC_DANGER) * 100);
+            // CO₂ 评分 (0-100): CO2_MIN=400→100, CO2_REF_MAX=2000→0
+            let co2Fresh = Math.max(0, 100 - ((indoorCO2 - C.CO2_REF_MIN) / (C.CO2_REF_MAX - C.CO2_REF_MIN)) * 100);
+            // 湿度适配 (偏离 HUM_IDEAL=50% 衰减)
+            let humFresh = Math.max(0, 100 * (1 - Math.pow(Math.abs(indoorHumidity - C.HUM_IDEAL) / 40, 2)));
             // 综合新鲜度: TVOC 60% + CO₂ 30% + 湿度 10%
             let raw = tvocScore * 0.60 + co2Fresh * 0.30 + humFresh * 0.10;
             let idx = Math.round(Math.max(0, Math.min(100, raw)));
@@ -2272,17 +3564,17 @@ function initDepositionGrid() {
         function calculateComfortScore() {
             // ── 子项评分（0-100）──
             // 1. PMV 评分：PMV=0 → 100, PMV=±3 → 0
-            let pmvScore = Math.max(0, 100 - Math.abs(PMV) * 33.33);
+            let pmvScore = Math.max(0, 100 - Math.abs(PMV) * (100 / Math.abs(C.PMV_MAX)));
             
-            // 2. PM2.5 评分：0 → 100, 150 → 0 (WHO 标准)
-            let pm25Score = Math.max(0, 100 - (indoorPM2_5 / 150) * 100);
+            // 2. PM2.5 评分：0 → 100, PM25_DANGER=150 → 0 (WHO 标准)
+            let pm25Score = Math.max(0, 100 - (indoorPM2_5 / C.PM2_5_REF_MAX) * 100);
             
-            // 3. CO₂ 评分：400 → 100, 2000 → 0
-            let co2Score = Math.max(0, 100 - ((indoorCO2 - 400) / (2000 - 400)) * 100);
+            // 3. CO₂ 评分：CO2_REF_MIN=400 → 100, CO2_REF_MAX=2000 → 0
+            let co2Score = Math.max(0, 100 - ((indoorCO2 - C.CO2_REF_MIN) / (C.CO2_REF_MAX - C.CO2_REF_MIN)) * 100);
             co2Score = Math.min(100, co2Score);
             
             // 4. 湿度评分：40-60% → 100, <20% or >90% → 0 (高斯型)
-            let humDist = Math.abs(indoorHumidity - 50) / 40; // 0 at 50%, 1 at 10% or 90%
+            let humDist = Math.abs(indoorHumidity - C.HUM_IDEAL) / 40; // 0 at 50%, 1 at 10% or 90%
             let humScore = Math.max(0, 100 * (1 - humDist * humDist)); // 平方衰减
             
             // ── 5. 新鲜度评分 (REQ-22): 基于 TVOC — 
@@ -2366,46 +3658,61 @@ function initDepositionGrid() {
             const hasHumanActive = components.some(c => c.type === 'human');
             
             // 1. 温度建议
-            if (indoorTemp > 28) {
+            if (indoorTemp > C.TEMP_HIGH_THRESHOLD) {
                 suggestions.push({
                     type: 'temperature', level: 'warning',
-                    icon: '🌡️', text: `室内温度 ${indoorTemp.toFixed(1)}°C 偏高，建议开启空调制冷降温至 24-26°C`,
+                    icon: '🌡️', text: `室内温度 ${indoorTemp.toFixed(1)}°C 偏高，建议开启空调制冷降温至 ${C.TEMP_COMFORT_MIN}-${C.TEMP_COMFORT_MAX}°C`,
                     action: 'cooling'
                 });
-            } else if (indoorTemp < 16) {
+            } else if (indoorTemp < C.TEMP_LOW_THRESHOLD) {
                 suggestions.push({
                     type: 'temperature', level: 'warning',
-                    icon: '🥶', text: `室内温度 ${indoorTemp.toFixed(1)}°C 偏低，建议开启空调制热升温至 20-22°C`,
+                    icon: '🥶', text: `室内温度 ${indoorTemp.toFixed(1)}°C 偏低，建议开启空调制热升温至 ${C.TEMP_COMFORT_MIN}-${C.TEMP_COMFORT_MAX}°C`,
                     action: 'heating'
                 });
             }
 
+            // ── v3.0: 空调建议 ──
+            if (!acOn && indoorTemp > 28) {
+                suggestions.push({
+                    type: 'ac', level: 'warning',
+                    icon: '❄️', text: `室内温度 ${indoorTemp.toFixed(1)}°C 偏高且空调未开启，建议开启空调制冷模式`,
+                    action: 'ac_cool'
+                });
+            } else if (!acOn && indoorTemp < 16) {
+                suggestions.push({
+                    type: 'ac', level: 'warning',
+                    icon: '🔥', text: `室内温度 ${indoorTemp.toFixed(1)}°C 偏低且空调未开启，建议开启空调制热模式`,
+                    action: 'ac_heat'
+                });
+            }
+
             // 2. 湿度建议
-            if (indoorHumidity > 70) {
+            if (indoorHumidity > C.HUM_WARNING) {
                 suggestions.push({
                     type: 'humidity', level: 'warning',
-                    icon: '💧', text: `室内湿度 ${indoorHumidity.toFixed(0)}% 偏高（>70%），存在霉菌滋生风险，建议开启除湿`,
+                    icon: '💧', text: `室内湿度 ${indoorHumidity.toFixed(0)}% 偏高（>${C.HUM_WARNING}%），存在霉菌滋生风险，建议开启除湿`,
                     action: 'dehumidify'
                 });
-            } else if (indoorHumidity < 30) {
+            } else if (indoorHumidity < C.HUM_LOW_THRESHOLD) {
                 suggestions.push({
                     type: 'humidity', level: 'warning',
-                    icon: '🏜️', text: `室内湿度 ${indoorHumidity.toFixed(0)}% 偏低（<30%），建议使用加湿器增加湿度`,
+                    icon: '🏜️', text: `室内湿度 ${indoorHumidity.toFixed(0)}% 偏低（<${C.HUM_LOW_THRESHOLD}%），建议使用加湿器增加湿度`,
                     action: 'humidify'
                 });
             }
 
             // 3. CO₂ 建议
-            if (indoorCO2 > 1500) {
+            if (indoorCO2 > C.CO2_DANGER) {
                 suggestions.push({
                     type: 'co2', level: 'danger',
-                    icon: '⚠️', text: `室内 CO₂ 浓度 ${indoorCO2.toFixed(0)} ppm 过高（>1500ppm），已影响认知功能，请立即通风换气`,
+                    icon: '⚠️', text: `室内 CO₂ 浓度 ${indoorCO2.toFixed(0)} ppm 过高（>${C.CO2_DANGER}ppm），已影响认知功能，请立即通风换气`,
                     action: 'ventilate_urgent'
                 });
-            } else if (indoorCO2 > 1000) {
+            } else if (indoorCO2 > C.CO2_WARNING) {
                 suggestions.push({
                     type: 'co2', level: 'warning',
-                    icon: '🔄', text: `室内 CO₂ 浓度 ${indoorCO2.toFixed(0)} ppm 偏高（>1000ppm），建议增加新风量或开窗通风`,
+                    icon: '🔄', text: `室内 CO₂ 浓度 ${indoorCO2.toFixed(0)} ppm 偏高（>${C.CO2_WARNING}ppm），建议增加新风量或开窗通风`,
                     action: 'ventilate'
                 });
             }
@@ -2417,14 +3724,14 @@ function initDepositionGrid() {
                     icon: '💨', text: `室外风速 ${outdoorWindSpeed.toFixed(1)}m/s (${windDirToName(outdoorWindDirection)}风)，大风天气建议关闭门窗防止扬尘`,
                     action: 'close_windows'
                 });
-            } else if (outdoorWindSpeed > 4 && outData.pm25 < 35 && indoorCO2 > 800 && indoorTVOC < 500) {
+            } else if (outdoorWindSpeed > 4 && outData.pm25 < C.PM25_CAUTION && indoorCO2 > C.CO2_CAUTION && indoorTVOC < C.TVOC_CAUTION) {
                 suggestions.push({
                     type: 'wind', level: 'info',
                     icon: '🌬️', text: `室外 ${outdoorWindSpeed.toFixed(1)}m/s ${windDirToName(outdoorWindDirection)}风 + 空气良好，适合开窗自然通风`,
                     action: 'open_windows'
                 });
             }
-            if (outdoorWindSpeed < 0.5 && indoorCO2 > 1000) {
+            if (outdoorWindSpeed < 0.5 && indoorCO2 > C.CO2_WARNING) {
                 suggestions.push({
                     type: 'wind', level: 'warning',
                     icon: '🪟', text: `室外几乎无风，自然通风效果差，CO₂ ${indoorCO2.toFixed(0)}ppm偏高，建议开启机械新风`,
@@ -2434,13 +3741,13 @@ function initDepositionGrid() {
 
             // 4. 多粒径 PM 建议
             let worstPM = Math.max(indoorPM2_5, indoorPM10 * 0.7);
-            if (worstPM > 75) {
+            if (worstPM > C.PM25_WARNING) {
                 suggestions.push({
                     type: 'pm25', level: 'danger',
                     icon: '😷', text: `室内颗粒物超标（PM2.5=${indoorPM2_5.toFixed(0)}, PM10=${indoorPM10.toFixed(0)} µg/m³），建议开启空气净化器并关闭门窗`,
                     action: 'purify'
                 });
-            } else if (worstPM > 35) {
+            } else if (worstPM > C.PM25_CAUTION) {
                 let pmSuffix = indoorPM10 > 60 ? ` (PM10 ${indoorPM10.toFixed(0)}µg/m³ 大颗粒偏高，注意积灰)` : '';
                 suggestions.push({
                     type: 'pm25', level: 'warning',
@@ -2450,19 +3757,19 @@ function initDepositionGrid() {
             }
 
             // 4.5 TVOC 建议 (REQ-22)
-            if (indoorTVOC > 2000) {
+            if (indoorTVOC > C.TVOC_DANGER) {
                 suggestions.push({
                     type: 'tvoc', level: 'danger',
-                    icon: '☠️', text: `室内 TVOC ${indoorTVOC.toFixed(0)} µg/m³ 严重超标（>2000µg/m³），空气已污浊，请立即大量通风换气`,
+                    icon: '☠️', text: `室内 TVOC ${indoorTVOC.toFixed(0)} µg/m³ 严重超标（>${C.TVOC_DANGER}µg/m³），空气已污浊，请立即大量通风换气`,
                     action: 'ventilate'
                 });
-            } else if (indoorTVOC > 1000) {
+            } else if (indoorTVOC > C.TVOC_WARNING) {
                 suggestions.push({
                     type: 'tvoc', level: 'warning',
-                    icon: '💨', text: `室内 TVOC ${indoorTVOC.toFixed(0)} µg/m³ 偏高（>1000µg/m³），空气较沉闷，建议增加新风量`,
+                    icon: '💨', text: `室内 TVOC ${indoorTVOC.toFixed(0)} µg/m³ 偏高（>${C.TVOC_WARNING}µg/m³），空气较沉闷，建议增加新风量`,
                     action: 'ventilate_fresh'
                 });
-            } else if (indoorTVOC > 500) {
+            } else if (indoorTVOC > C.TVOC_CAUTION) {
                 suggestions.push({
                     type: 'tvoc', level: 'info',
                     icon: '🍃', text: `室内 TVOC ${indoorTVOC.toFixed(0)} µg/m³，新鲜度一般，可适当通风保持`,
@@ -2471,7 +3778,7 @@ function initDepositionGrid() {
             }
 
             // 5. PMV 建议 (REQ-02 + PMV fix)
-            if (Math.abs(PMV) > 2) {
+            if (Math.abs(PMV) > Math.abs(C.PMV_MAX) * 0.66) {
                 suggestions.push({
                     type: 'pmv', level: 'danger',
                     icon: '😰', text: `热舒适度 PMV=${PMV.toFixed(1)} 极度不适（PPD=${PPD.toFixed(0)}%），请立即调整环境参数`,
@@ -2516,7 +3823,7 @@ function initDepositionGrid() {
             }
 
             // 8. 新风系统建议
-            if (hasFreshair && indoorCO2 < 600 && indoorPM2_5 < 20) {
+            if (hasFreshair && indoorCO2 < C.CO2_GOOD && indoorPM2_5 < C.PM25_GOOD) {
                 let freshairComp = components.find(c => c.type === 'freshair');
                 if (freshairComp && freshairComp.capacity > 100) {
                     suggestions.push({
@@ -2529,7 +3836,7 @@ function initDepositionGrid() {
 
             // 9. 换气率评估
             let ach = totalIn / Volume; // 换气次数 ACH
-            if (ach < 0.5 && hasHumanActive && indoorCO2 > 800) {
+            if (ach < 0.5 && hasHumanActive && indoorCO2 > C.CO2_CAUTION) {
                 suggestions.push({
                     type: 'ventilation', level: 'warning',
                     icon: '📊', text: `当前换气率仅 ${ach.toFixed(1)} ACH（建议≥0.5），CO₂ 持续累积中，建议增加通风`,
@@ -2539,13 +3846,82 @@ function initDepositionGrid() {
 
             // 10. 昼夜间温控建议
             if (simHour >= 22 || simHour < 6) {
-                if (indoorTemp < 18) {
+                if (indoorTemp < C.TEMP_NIGHT_LOW) {
                     suggestions.push({
                         type: 'night', level: 'info',
                         icon: '🌙', text: '夜间温度偏低，建议适当调高空调温度或增加被褥保暖',
                         action: 'night_heating'
                     });
                 }
+            }
+
+            // ── v2.9: 多人CO₂累积预测 ──
+            if (numOccupants >= 4 && indoorCO2 > C.CO2_CAUTION) {
+                const co2PerPerson = (0.018 * metabolicRate) / 3600;
+                const co2RatePPM = (co2PerPerson * numOccupants / Volume) * 1e6 * 3600; // ppm/h
+                if (co2RatePPM > 0) {
+                    const predMinutes = ((C.CO2_WARNING - indoorCO2) / (co2RatePPM / 60));
+                    if (predMinutes < 120 && predMinutes > 0) {
+                        suggestions.push({
+                            type: 'co2_occupancy', level: 'warning',
+                            icon: '👥', text: `多人聚集（${numOccupants}人），CO₂ 上升加速，预计 ${predMinutes.toFixed(0)} 分钟后超标（>${C.CO2_WARNING}ppm）`,
+                            action: 'ventilate'
+                        });
+                    }
+                }
+            }
+
+            // ── v2.9: 室外气象开窗建议 ──
+            // 规则A: 室外空气良好，适合开窗
+            if (outData.pm25 < C.PM25_CAUTION && outData.temp >= C.TEMP_OPEN_WINDOW_MIN && outData.temp <= C.TEMP_OPEN_WINDOW_MAX
+                && indoorCO2 > C.CO2_CAUTION && indoorTVOC < C.TVOC_CAUTION) {
+                suggestions.push({
+                    type: 'window_advice', level: 'info',
+                    icon: '🪟', text: `室外空气质量良好（PM2.5=${outData.pm25}µg/m³），温度宜人（${outData.temp.toFixed(1)}°C），建议开窗自然通风`,
+                    action: 'open_windows'
+                });
+            }
+            // 规则B: 室外条件恶劣，建议关窗
+            if (outData.pm25 > C.PM25_WARNING || outData.temp < C.TEMP_EXTREME_LOW || outData.temp > C.TEMP_EXTREME_HIGH) {
+                suggestions.push({
+                    type: 'window_advice', level: 'warning',
+                    icon: '🚫', text: `室外空气不佳或温度极端（PM2.5=${outData.pm25}µg/m³, ${outData.temp.toFixed(1)}°C），建议关闭门窗，使用机械新风`,
+                    action: 'close_windows'
+                });
+            }
+            // 规则C: 开窗但室外污染渗入
+            const hasOpenWindow = components.some(c => (isOutdoorOpening(c) && c.openAngle > 5));
+            if (hasOpenWindow && outData.pm25 > C.PM25_OPEN_WINDOW_MAX && indoorPM2_5 > C.PM25_CAUTION) {
+                suggestions.push({
+                    type: 'window_advice', level: 'warning',
+                    icon: '🏠', text: `室外污染正在渗入室内（室外PM2.5=${outData.pm25}µg/m³, 室内PM2.5=${indoorPM2_5.toFixed(0)}µg/m³），建议关闭门窗`,
+                    action: 'close_windows'
+                });
+            }
+
+            // ── v2.9: CO₂ 历史趋势分析 ──
+            const co2Trend = getCO2Trend();
+            if (co2Trend > 200) {
+                const co2PerPerson = (0.018 * metabolicRate) / 3600;
+                const co2RatePPM = (co2PerPerson * Math.max(1, numOccupants) / Volume) * 1e6 * 3600; // ppm/h
+                const predMin = co2RatePPM > 0 ? ((C.CO2_WARNING - indoorCO2) / (co2RatePPM / 60)) : 999;
+                suggestions.push({
+                    type: 'co2_trend', level: 'danger',
+                    icon: '📈', text: `CO₂ 浓度快速上升（${co2Trend.toFixed(0)} ppm/min），预计 ${predMin.toFixed(0)} 分钟后将超标`,
+                    action: 'ventilate_urgent'
+                });
+            } else if (co2Trend > 80) {
+                suggestions.push({
+                    type: 'co2_trend', level: 'warning',
+                    icon: '📊', text: `CO₂ 稳步上升（${co2Trend.toFixed(0)} ppm/min），注意通风`,
+                    action: 'ventilate'
+                });
+            } else if (co2Trend < -50 && indoorCO2 > C.CO2_CAUTION) {
+                suggestions.push({
+                    type: 'co2_trend', level: 'info',
+                    icon: '✅', text: `CO₂ 正在下降（${co2Trend.toFixed(0)} ppm/min），继续通风`,
+                    action: 'continue_ventilate'
+                });
             }
 
             // 渲染建议列表
@@ -2593,7 +3969,16 @@ function initDepositionGrid() {
             const pa = (rh / 100) * 0.6105 * Math.exp(17.27 * ta / (ta + 237.3));
 
             // 着装表面温度 t_cl：阻尼迭代收敛（参照 ISO 7730 Annex C）
-            const va    = 0.1;                  // 室内典型风速 m/s
+            // ── v3.0: 动态风速 = 取风扇/循环扇/开口自然风的最大值 ──
+            let va = 0.1;  // 基准静止空气流速
+            components.forEach(c => {
+                if ((c.type === 'fan' || c.type === 'circulator') && c.speed > 0) {
+                    va = Math.max(va, c.speed * 0.5);  // 风扇档位1-3 → 0.5-1.5 m/s
+                }
+                if (isOutdoorOpening(c) && c.flowVelocity > 0.1) {
+                    va = Math.max(va, c.flowVelocity);
+                }
+            });
             const hcf   = 12.1 * Math.sqrt(va); // 强制对流换热系数
             const tra_k = ta + 273.0;           // 辐射温度（ta ≈ tr 无强烈辐射源时）
             let t_cl = ta;                      // 初始猜测
@@ -2795,7 +4180,7 @@ function initDepositionGrid() {
 
             // ── v2.7: 室外风可视化 ──
             try {
-                renderOutdoorWind();
+                if (showOutdoorWindLayer) renderOutdoorWind();
             } catch (e) {
                 console.error('[renderOutdoorWind]', e);
             }
@@ -2823,8 +4208,9 @@ function initDepositionGrid() {
             ctx.strokeRect(roomX - 2, roomY - 2, roomW + 4, roomH + 4);
 
             // 环境热力图图层：关闭 / 沉降 / 热湿 / 室外风
+            // v2.8: showHeatmapLayer 控制——即使 heatmapMode 非 off，图层关闭也不渲染
             try {
-                renderHeatmap();
+                if (showHeatmapLayer && heatmapMode !== 'off') renderHeatmap();
             } catch (e) {
                 console.error('[renderHeatmap]', e);
             }
@@ -2842,7 +4228,8 @@ function initDepositionGrid() {
                 }
             });
 
-            // 粒子 (Phase 2: 粒径尺寸区分)
+            // 粒子 (Phase 2: 粒径尺寸区分) — v2.8: showParticleLayer 控制
+            if (showParticleLayer) {
             particles.forEach(p => {
                 let radius = 2;
                 let color = '148, 163, 184';
@@ -2860,6 +4247,16 @@ function initDepositionGrid() {
                     color = '148, 163, 184';
                     radius = 1.7;
                     alpha = Math.min(0.45, p.life / 260);
+                } else if (p.type === 'humidity') {
+                    // v2.8: 湿度粒子——浅蓝色半透明，表达水汽挥发
+                    color = '96, 165, 250';
+                    radius = 3 + Math.random() * 1;
+                    alpha = 0.35 + Math.random() * 0.25;
+                } else if (p.type === 'co2') {
+                    // v2.8: CO₂粒子——黄绿色半透明，表达闷气滞留
+                    color = '250, 204, 21';
+                    radius = 2.5 + Math.random() * 1;
+                    alpha = 0.3 + Math.random() * 0.2;
                 } else {
                     color = '148, 163, 184';
                     radius = p.life < 60 ? 3.5 : 2.5; // 陈腐大颗粒更大(再悬浮PM10)
@@ -2877,6 +4274,7 @@ function initDepositionGrid() {
                 ctx.fillStyle = `rgba(${color}, ${Math.min(0.95, alpha + 0.15)})`;
                 ctx.beginPath(); ctx.arc(p.x, p.y, radius, 0, Math.PI * 2); ctx.fill();
             });
+            } // end if (showParticleLayer)
 
             // 组件绘制
             components.forEach(c => {
@@ -2930,7 +4328,7 @@ function initDepositionGrid() {
                     ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.stroke();
                     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(8, -3); ctx.lineTo(13, 0); ctx.lineTo(8, 3); ctx.fill();
 
-                    if (c.speed > 0) {
+                    if (c.speed > 0 && showFanArrowLayer) {
                         ctx.fillStyle = c.type === 'circulator' ? "rgba(99, 102, 241, 0.10)" : "rgba(6, 182, 212, 0.10)";
                         ctx.beginPath(); ctx.moveTo(0,0);
                         let clen = c.type === 'circulator' ? 140 : 80; let cane = c.type === 'circulator' ? 0.13 : 0.4;
@@ -2998,6 +4396,15 @@ function initDepositionGrid() {
             outdoorWindSpeed = 2.5;
             outdoorWindDirection = 180;
             windManualOverride = false;
+            // v2.9: 重置新增变量
+            numOccupants = 1;
+            co2History = [];
+            circulatorOscPeriod = 30;
+            fanOscPeriod = 30;
+            // v3.0: 重置空调
+            acOn = false;
+            acTargetTemp = 24;
+            acMode = 'cool';
             particles = [];
             initDepositionGrid();
             selectedId = null;
@@ -3005,6 +4412,21 @@ function initDepositionGrid() {
             updateTimeDisplay();
             updateSpeedButtons();
             updateWindUI();
+            updateACBtn();
+            let acSlider = document.getElementById('acTargetSlider');
+            if (acSlider) { acSlider.value = 24; document.getElementById('acTargetVal').innerText = '24°C'; }
+            let acModeSelect = document.getElementById('acModeSelect');
+            if (acModeSelect) acModeSelect.value = 'cool';
+            // v2.8: 恢复密度/图层按钮状态
+            updateDensityBtn();
+            updateLayerBtns();
+            // v2.9: 恢复人数/周期UI
+            let numOccEl = document.getElementById('numOccupantsSlider');
+            if (numOccEl) { numOccEl.value = numOccupants; document.getElementById('numOccupantsVal').innerText = numOccupants + ' 人'; }
+            let circEl = document.getElementById('circOscPeriodSlider');
+            if (circEl) { circEl.value = circulatorOscPeriod; document.getElementById('circOscPeriodVal').innerText = circulatorOscPeriod + ' s'; }
+            let fanOscEl = document.getElementById('fanOscPeriodSlider');
+            if (fanOscEl) { fanOscEl.value = fanOscPeriod; document.getElementById('fanOscPeriodVal').innerText = fanOscPeriod + ' s'; }
             syncEnvironmentMetrics();
             document.getElementById('inspectorPanel').classList.add('hidden');
         }
@@ -3016,22 +4438,34 @@ function initDepositionGrid() {
             syncEnvironmentMetrics();
             updateTimeDisplay();
             updateSpeedButtons();
-            updateWindUI();  // v2.7
+            updateWindUI();
+            // v2.8: 恢复密度/图层按钮状态
+            updateDensityBtn();
+            updateLayerBtns();  // v2.7
             seedInitialComponents();
             initDepositionGrid();
             updateHeatmapBtn();
 
             function loop() {
-                try {
-                    stepSimulation();
-                } catch (e) {
-                    console.error('[stepSimulation]', e);
+                if (appMode === 'sandbox') {
+                    try { stepSimulation(); } catch (e) { console.error('[stepSimulation]', e); }
+                } else if (appMode === 'game') {
+                    // ── v4.0.3: 游戏模式更新视觉 + HUD，物理由 runBatch 驱动 ──
+                    // 风扇摇头按视觉帧率更新（不在 60x 加速的物理步进中）
+                    updateFanOscillation();
+                    try {
+                        const hasHuman = components.some(c => c.type === 'human');
+                        updateParticles(hasHuman);
+                        // 更新 HUD 面板跟随当前房间数据
+                        let tIn = 0, tOut = 0;
+                        components.forEach(c => {
+                            if (c.type === 'freshair') tIn += c.capacity;
+                            if (isOutdoorOpening(c) && c.flowDirection === 'in') tOut += c.flowRate || 0;
+                        });
+                        updateHUD(tIn, tOut);
+                    } catch (e) { console.error('[game loop]', e); }
                 }
-                try {
-                    renderScene();
-                } catch (e) {
-                    console.error('[renderScene]', e);
-                }
+                try { renderScene(); } catch (e) { console.error('[renderScene]', e); }
                 requestAnimationFrame(loop);
             }
             initDataManagement();
@@ -3070,6 +4504,13 @@ function initDepositionGrid() {
                 simHour, simDay, timeSpeed, simPaused,
                 // v2.7: 室外风
                 outdoorWindSpeed, outdoorWindDirection, windManualOverride,
+                // v2.8: 粒子密度 + 图层开关
+                particleDensityLevel, showParticleLayer, showFanArrowLayer, showHeatmapLayer, showOutdoorWindLayer,
+                // v2.9: 多人CO₂ + 摇头周期
+                numOccupants, circulatorOscPeriod, fanOscPeriod,
+                // v3.0: 空调状态
+                acOn, acTargetTemp, acMode,
+                acCoolCapacity, acHeatCapacity,
                 components: JSON.parse(JSON.stringify(components))
             };
         }
@@ -3090,6 +4531,23 @@ function initDepositionGrid() {
             outdoorWindSpeed = state.outdoorWindSpeed !== undefined ? state.outdoorWindSpeed : 2.5;
             outdoorWindDirection = state.outdoorWindDirection !== undefined ? state.outdoorWindDirection : 180;
             windManualOverride = state.windManualOverride !== undefined ? state.windManualOverride : false;
+            // v2.8: 粒子密度 + 图层开关 (后向兼容: 默认 medium / 全开)
+            particleDensityLevel = state.particleDensityLevel !== undefined ? state.particleDensityLevel : 'medium';
+            particleMaxCount = DENSITY_MAP[particleDensityLevel] || 620;
+            showParticleLayer = state.showParticleLayer !== undefined ? state.showParticleLayer : true;
+            showFanArrowLayer = state.showFanArrowLayer !== undefined ? state.showFanArrowLayer : true;
+            showHeatmapLayer = state.showHeatmapLayer !== undefined ? state.showHeatmapLayer : true;
+            showOutdoorWindLayer = state.showOutdoorWindLayer !== undefined ? state.showOutdoorWindLayer : true;
+            // v2.9: 多人CO₂ + 摇头周期 (后向兼容: 默认 1人、30s周期)
+            numOccupants = state.numOccupants !== undefined ? state.numOccupants : 1;
+            circulatorOscPeriod = state.circulatorOscPeriod !== undefined ? state.circulatorOscPeriod : 30;
+            fanOscPeriod = state.fanOscPeriod !== undefined ? state.fanOscPeriod : 30;
+            // v3.0: 空调状态 (后向兼容)
+            acOn = state.acOn !== undefined ? state.acOn : false;
+            acTargetTemp = state.acTargetTemp !== undefined ? state.acTargetTemp : 24;
+            acMode = state.acMode !== undefined ? state.acMode : 'cool';
+            acCoolCapacity = state.acCoolCapacity || 3500;
+            acHeatCapacity = state.acHeatCapacity || 4200;
             PMV = state.PMV;
             PPD = state.PPD;
             metabolicRate = state.metabolicRate;
@@ -3116,6 +4574,20 @@ function initDepositionGrid() {
             document.getElementById('cloSelect').value = clothingInsulation;
             const cloLabel = clothingInsulation <= 0.5 ? "夏" : clothingInsulation <= 1.0 ? "春秋" : "冬";
             document.getElementById('cloVal').innerText = clothingInsulation.toFixed(1) + " " + cloLabel;
+            // v2.9: 恢复人数/周期UI
+            let numOccEl = document.getElementById('numOccupantsSlider');
+            if (numOccEl) { numOccEl.value = numOccupants; document.getElementById('numOccupantsVal').innerText = numOccupants + ' 人'; }
+            let circEl = document.getElementById('circOscPeriodSlider');
+            if (circEl) { circEl.value = circulatorOscPeriod; document.getElementById('circOscPeriodVal').innerText = circulatorOscPeriod + ' s'; }
+            let fanOscEl = document.getElementById('fanOscPeriodSlider');
+            if (fanOscEl) { fanOscEl.value = fanOscPeriod; document.getElementById('fanOscPeriodVal').innerText = fanOscPeriod + ' s'; }
+            // v3.0: 恢复空调UI
+            updateACBtn();
+            let acCtrl = document.getElementById('acControls');
+            if (acCtrl) acCtrl.classList.toggle('hidden', !acOn);
+            onACModeChange(acMode);
+            let acSlider = document.getElementById('acTempSlider');
+            if (acSlider) { acSlider.value = acTargetTemp; document.getElementById('acTargetVal').innerText = acTargetTemp + '°C'; }
             document.getElementById('inspectorPanel').classList.add('hidden');
 
             // 重新计算组件坐标（房间尺寸可能变了）
@@ -3123,7 +4595,10 @@ function initDepositionGrid() {
             syncEnvironmentMetrics();
             updateTimeDisplay();
             updateSpeedButtons();
-            updateWindUI();  // v2.7
+            updateWindUI();
+            // v2.8: 恢复密度/图层按钮状态
+            updateDensityBtn();
+            updateLayerBtns();  // v2.7
         }
 
         function saveSimulation() {
@@ -3456,7 +4931,7 @@ function initDepositionGrid() {
                 </div>
                 <div class="text-center">
                     <div class="text-[10px] text-slate-500">CO₂峰值</div>
-                    <div class="text-sm font-bold ${maxStat(snaps, 'indoorCO2') > 1000 ? 'text-red-400' : 'text-green-400'}">${maxStat(snaps, 'indoorCO2')}ppm</div>
+                    <div class="text-sm font-bold ${maxStat(snaps, 'indoorCO2') > C.CO2_WARNING ? 'text-red-400' : 'text-green-400'}">${maxStat(snaps, 'indoorCO2')}ppm</div>
                     <div class="text-[10px] text-slate-500">${first.indoorCO2} → ${last.indoorCO2}</div>
                 </div>
                 <div class="text-center">
@@ -3526,7 +5001,7 @@ function initDepositionGrid() {
                                 <td class="px-1.5 py-0.5 font-mono text-slate-300">${timeStr}</td>
                                 <td class="px-1.5 py-0.5 text-amber-400">${s.indoorTemp.toFixed(1)}</td>
                                 <td class="px-1.5 py-0.5 text-blue-400">${s.indoorHumidity.toFixed(0)}</td>
-                                <td class="px-1.5 py-0.5 ${s.indoorCO2>1000?'text-red-400':'text-green-400'}">${s.indoorCO2}</td>
+                                <td class="px-1.5 py-0.5 ${s.indoorCO2>C.CO2_WARNING?'text-red-400':'text-green-400'}">${s.indoorCO2}</td>
                                 <td class="px-1.5 py-0.5 text-purple-300">${(s.indoorTVOC||300).toFixed(0)}</td>
                                 <td class="px-1.5 py-0.5 text-sky-400">${(s.indoorPM1_0 || Math.round(s.indoorPM2_5*0.6)).toFixed(0)}</td>
                                 <td class="px-1.5 py-0.5 text-emerald-400">${(s.indoorPM2_5 !== undefined ? s.indoorPM2_5 : s.indoorPM25).toFixed(0)}</td>

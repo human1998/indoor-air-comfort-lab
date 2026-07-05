@@ -10,7 +10,7 @@
 2. 从本协议建立后，新增计划和日志必须标明 `工具` 字段。
 3. 每次实质性修改后必须留下可追踪记录。
 4. 同一时间如果两个工具都要改同一个核心文件，必须先看最近一条相关日志。
-5. `web/latest/v2.0-alpha.html` 是当前核心工作文件，修改前必须确认最近的 dev-log 和当前用户反馈。
+5. `index.html` 是 GitHub Pages 发布入口；`web/latest/v2.0-alpha.html` 是当前来源快照。修改前必须确认最近的 dev-log 和当前用户反馈。
 
 ---
 
@@ -55,9 +55,10 @@ dev-logs/2026-07-01-codex-docs-ai-collaboration-protocol.md
 6. `.workbuddy/memory/YYYY-MM-DD.md`，如果存在
 7. 最近 3 条与当前任务相关的 `dev-logs/` 或 `dev-plans/`
 
-如果任务涉及 `web/latest/v2.0-alpha.html`，还必须搜索最近日志中的：
+如果任务涉及当前网页，还必须搜索最近日志中的：
 
 ```text
+index.html
 v2.0-alpha.html
 canvas
 render
@@ -115,7 +116,7 @@ CO2
 
 ### 5.1 核心 HTML 文件
 
-`web/latest/v2.0-alpha.html` 修改频率最高，任何工具修改前必须先确认：
+`index.html` 是最终发布入口，`web/latest/v2.0-alpha.html` 是当前来源快照。任何工具修改前必须先确认：
 
 - 最近一次谁改了它。
 - 改的是渲染、物理模型、UI 还是数据管理。
@@ -156,7 +157,8 @@ CO2
 ```markdown
 ## 给下一个 AI 工具的交接
 
-- 当前核心文件：`web/latest/v2.0-alpha.html`
+- 当前发布文件：`index.html`
+- 当前来源快照：`web/latest/v2.0-alpha.html`
 - 已完成：{一句话说明}
 - 不要重复做：{已经处理过的内容}
 - 下一步建议：{具体文件/函数/问题}

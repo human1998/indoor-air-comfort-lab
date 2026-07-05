@@ -6,7 +6,8 @@ Repository rules for Codex, WorkBuddy, and any future AI tool working in this pr
 
 - Suggested GitHub repository name: `indoor-air-comfort-lab`
 - Current active product: single-file HTML indoor air simulation sandbox
-- Current active app file: `web/latest/v2.0-alpha.html`
+- Current GitHub Pages entry file: `index.html`
+- Current source snapshot: `web/latest/v2.0-alpha.html`
 - Main collaboration docs: `docs/AI-COLLABORATION.md` and `docs/REPO-STRUCTURE.md`
 
 ## 2. Read Order
@@ -28,6 +29,7 @@ Allowed in root:
 
 - `README.md`
 - `AGENT.md`
+- `index.html`
 - `.gitignore`
 - high-level directories such as `web/`, `docs/`, `scripts/`, `archive/`, `data/`, `assets/`
 
@@ -45,7 +47,8 @@ If a new file does not fit clearly, create a folder under `scripts/`, `docs/`, o
 
 | Path | Purpose | Rule |
 |------|---------|------|
-| `web/latest/` | current runnable app | all active feature work lands here first |
+| `index.html` | GitHub Pages entry | all delivered HTML versions must be available here |
+| `web/latest/` | current source snapshot | keep synchronized with `index.html` when practical |
 | `web/v1-demo/` | historical first demo | keep as immutable baseline |
 | `web/v2-comfort/` | current generation history | keep active-line version snapshots and backups here |
 | `scripts/build/` | build and patch scripts | all build helpers go here |
@@ -63,7 +66,8 @@ If a new file does not fit clearly, create a folder under `scripts/`, `docs/`, o
 
 Use these rules for new files:
 
-- New active HTML version: `web/latest/` and the matching historical folder under `web/v2-comfort/`
+- New delivered HTML version: root `index.html`
+- Historical HTML snapshot: matching folder under `web/v2-comfort/` or `web/latest/`
 - New inactive experiment or imported prototype: `archive/prototypes/`
 - Build helper, migration helper, or patch script: `scripts/build/`
 - Verification or comparison script: `scripts/validation/`
@@ -75,6 +79,8 @@ Use these rules for new files:
 
 - Keep the active app self-contained so it can open directly in the browser.
 - Prefer incremental edits to the active HTML instead of rewriting from scratch.
+- For GitHub Pages, root `index.html` is the file users actually open.
+- If editing `web/latest/v2.0-alpha.html`, synchronize the same delivered state into `index.html`.
 - Preserve historical versions instead of overwriting them blindly.
 - When physics behavior changes, record the assumption and validation in `dev-logs/`.
 - Internal fans and circulators should not be modeled as outdoor ventilation devices unless the product model explicitly changes.
@@ -105,7 +111,7 @@ Historical logs do not need bulk rewriting unless the old path would actively mi
 
 ## 9. Do Not
 
-- Do not create new loose files in root.
+- Do not create new loose files in root except the published `index.html`.
 - Do not delete `.workbuddy/` memory files.
 - Do not move active app files into `archive/`.
 - Do not leave path changes undocumented.
@@ -113,7 +119,8 @@ Historical logs do not need bulk rewriting unless the old path would actively mi
 
 ## 10. Current Location Map
 
-- Active app: `web/latest/v2.0-alpha.html`
+- GitHub Pages entry: `index.html`
+- Source snapshot: `web/latest/v2.0-alpha.html`
 - Legacy prototype: `archive/prototypes/gemini-code-1782737766670.html`
 - Legacy duplicated source doc: `archive/legacy-docs/人体舒适度与空气质量温湿度评估模型-需求方案与落地框架.md`
 - Build scripts: `scripts/build/`

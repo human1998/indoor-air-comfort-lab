@@ -4,7 +4,8 @@ This file is the durable path map for AI tools and future contributors.
 
 ## Current Active Files
 
-- Active app: `web/latest/v2.0-alpha.html`
+- GitHub Pages entry: `index.html`
+- Current source snapshot: `web/latest/v2.0-alpha.html`
 - Main agent rules: `AGENT.md`
 - Collaboration rules: `docs/AI-COLLABORATION.md`
 - User-facing changelog: `docs/changelog.md`
@@ -13,7 +14,8 @@ This file is the durable path map for AI tools and future contributors.
 
 | Path | Purpose | New files should go here when... |
 |------|---------|----------------------------------|
-| `web/latest/` | current runnable app | the file is the active HTML entry point |
+| `index.html` | GitHub Pages published app | the HTML is the delivered version users should open |
+| `web/latest/` | current source snapshot | you need to preserve the latest named HTML snapshot |
 | `web/v1-demo/` | first demo history | you need the original baseline |
 | `web/v2-comfort/` | current generation history | you create backups or historical snapshots related to the active line |
 | `scripts/build/` | build and patch scripts | the file transforms, patches, or assembles HTML versions |
@@ -48,15 +50,17 @@ This file is the durable path map for AI tools and future contributors.
 The root should only contain:
 
 - entry docs such as `README.md` and `AGENT.md`
+- the published app entry `index.html`
 - `.gitignore`
 - major directories
 
-Do not place new scripts, prototypes, duplicate docs, or temporary exports in the root.
+Do not place new scripts, prototypes, duplicate docs, or temporary exports in the root. The only HTML file expected in the root is `index.html` for GitHub Pages.
 
 ## Future Naming Guidance
 
 - New technical logs: `dev-logs/YYYY-MM-DD-{tool}-{type}-{slug}.md`
 - New plan records: `dev-plans/YYYY-MM-DD-{tool}-{type}-{slug}.md`
-- New active HTML snapshots: `web/v2-comfort/v{version}-{slug}.html`
+- New delivered HTML: `index.html`
+- New HTML snapshots: `web/v2-comfort/v{version}-{slug}.html`
 - New build scripts: `scripts/build/{purpose}.py`
 - New validation scripts: `scripts/validation/{purpose}.py`

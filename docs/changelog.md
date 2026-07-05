@@ -1,5 +1,10 @@
 # 版本更新日志
 
+## 2026-07-05 — GitHub Pages 根目录发布入口
+- 新增根目录 `index.html`，由 `web/latest/v2.0-alpha.html` 同步生成，用于 GitHub Pages 从仓库根目录发布。
+- 更新 `README.md`、`AGENT.md`、`docs/REPO-STRUCTURE.md`、`docs/AI-COLLABORATION.md`，明确以后 HTML 交付以根目录 `index.html` 为准。
+- `web/latest/v2.0-alpha.html` 保留为当前来源快照和历史同步参考。
+
 ## 2026-07-01 — GitHub 根目录整理与仓库结构固定
 - 推荐 GitHub 仓库名定为 `indoor-air-comfort-lab`。
 - 根目录散落脚本已迁移到 `scripts/build/` 和 `scripts/validation/`。
