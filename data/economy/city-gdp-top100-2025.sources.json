@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "status": "superseded_by_geographic_representative_city_scope",
+  "scope": "中国大陆地级及以上城市，含直辖市，不含港澳台",
+  "freeze_date": "2026-07-17",
+  "ranking_rule": "2025 nominal GDP, descending",
+  "operational_source": {
+    "publisher": "新浪财经转载城市进化论整理表",
+    "article_url": "https://finance.sina.com.cn/roll/2026-06-23/doc-inieitqz9871771.shtml",
+    "table_image_url": "https://n.sinaimg.cn/spider20260623/194/w1080h3114/20260623/f978-c473ecc8927715866c8b653eebefb701.png",
+    "underlying_authorities": "各地统计部门公开数据"
+  },
+  "national_context": {
+    "authority": "国家统计局",
+    "url": "https://www.stats.gov.cn/sj/sjjd/202606/t20260603_1963868.html",
+    "note": "Confirms 29 trillion-yuan cities in 2025 but does not publish a complete TOP100 table."
+  },
+  "candidate_lists_may_seed_review_but_are_not_final_sources": false,
+  "limitation": "该清单是已取消的TOP100天气范围之历史资料，不再驱动运行时城市选择器；当前范围见 data/geography/china-representative-cities.json。",
+  "records_file": "city-gdp-top100-2025.json"
+}

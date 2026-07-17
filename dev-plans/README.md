@@ -252,7 +252,8 @@ Step 5: 在 AGENT.md 的当日工作记录中附上计划链接
 
 | 日期 | 文件 | 类型 | 状态 |
 |------|------|------|------|
-| *(待需求提出时自动生成)* | | | |
+| 2026-07-17 | `2026-07-17-codex-proposal-onboarding-timeline-ui.md` | 引导简化、游戏时间线回放、字体/UI与移动端优化方案 | 已实现；Chrome 桌面/390×844 回归完成，Safari/iOS/Edge 实机待外部验收 |
+| 2026-07-17 | `2026-07-17-codex-proposal-system-audit-and-upgrade.md` | 代表城市气候、物理引擎、评分、引导与游戏系统升级方案 | 执行中：Phase 0–5及Phase 6A发布准备完成；下一步Safari/iOS/Edge实机与CONTAM对比 |
 
 ---
 

@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0.0",
+  "freeze_date": "2026-07-17",
+  "status": "frozen_for_weather_build",
+  "selection_rule": "Representative north-south and west-east transects plus major Chinese terrain and climate zones; not a GDP ranking",
+  "coverage": {
+    "city_count": 16,
+    "latitude_range": [18.247872, 45.756967],
+    "longitude_range": [75.989138, 126.642464],
+    "terrain_types": ["平原", "高原", "盆地", "河谷", "山地丘陵", "三角洲", "海岛海岸"],
+    "climate_types": ["寒温带季风", "温带季风", "温带半干旱", "温带大陆性干旱", "高原气候", "亚热带季风", "亚热带海洋性", "热带季风"]
+  },
+  "coordinate_source": {
+    "publisher": "Aliyun DataV administrative boundary mirror",
+    "url": "https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json",
+    "usage": "administrative code and frozen city-centre coordinate only"
+  },
+  "records": [
+    {
+      "display_order": 1,
+      "city_id": "230100",
+      "city_name_zh": "哈尔滨",
+      "province_name_zh": "黑龙江",
+      "latitude": 45.756967,
+      "longitude": 126.642464,
+      "terrain_zone": "东北平原",
+      "climate_zone": "寒温带季风",
+      "selection_axis": "north_south",
+      "representative_reason": "北方严寒、采暖期长，代表东北平原冬季边界"
+    },
+    {
+      "display_order": 2,
+      "city_id": "150100",
+      "city_name_zh": "呼和浩特",
+      "province_name_zh": "内蒙古",
+      "latitude": 40.818311,
+      "longitude": 111.670801,
+      "terrain_zone": "内蒙古高原",
+      "climate_zone": "温带半干旱",
+      "selection_axis": "north_south",
+      "representative_reason": "高原、干燥、多风，补充北方半干旱条件"
+    },
+    {
+      "display_order": 3,
+      "city_id": "110000",
+      "city_name_zh": "北京",
+      "province_name_zh": "北京",
+      "latitude": 39.904989,
+      "longitude": 116.405285,
+      "terrain_zone": "华北平原北缘",
+      "climate_zone": "温带季风",
+      "selection_axis": "north_south",
+      "representative_reason": "华北平原典型冷冬热夏和季风过渡"
+    },
+    {
+      "display_order": 4,
+      "city_id": "653100",
+      "city_name_zh": "喀什",
+      "province_name_zh": "新疆",
+      "latitude": 39.467664,
+      "longitude": 75.989138,
+      "terrain_zone": "塔里木盆地西缘",
+      "climate_zone": "温带大陆性干旱",
+      "selection_axis": "west_east",
+      "representative_reason": "样本最西端，代表极端干旱和大温差环境"
+    },
+    {
+      "display_order": 5,
+      "city_id": "650100",
+      "city_name_zh": "乌鲁木齐",
+      "province_name_zh": "新疆",
+      "latitude": 43.792818,
+      "longitude": 87.617733,
+      "terrain_zone": "准噶尔盆地南缘",
+      "climate_zone": "温带大陆性干旱",
+      "selection_axis": "west_east",
+      "representative_reason": "西北内陆盆地和严寒干燥冬季代表"
+    },
+    {
+      "display_order": 6,
+      "city_id": "540100",
+      "city_name_zh": "拉萨",
+      "province_name_zh": "西藏",
+      "latitude": 29.660361,
+      "longitude": 91.132212,
+      "terrain_zone": "青藏高原河谷",
+      "climate_zone": "高原气候",
+      "selection_axis": "west_east",
+      "representative_reason": "高海拔、低气压、强辐射，提供独立高原边界"
+    },
+    {
+      "display_order": 7,
+      "city_id": "620100",
+      "city_name_zh": "兰州",
+      "province_name_zh": "甘肃",
+      "latitude": 36.058039,
+      "longitude": 103.823557,
+      "terrain_zone": "黄土高原河谷",
+      "climate_zone": "温带半干旱",
+      "selection_axis": "west_east",
+      "representative_reason": "西北向东部过渡的河谷型半干旱城市"
+    },
+    {
+      "display_order": 8,
+      "city_id": "610100",
+      "city_name_zh": "西安",
+      "province_name_zh": "陕西",
+      "latitude": 34.263161,
+      "longitude": 108.948024,
+      "terrain_zone": "关中盆地",
+      "climate_zone": "暖温带季风",
+      "selection_axis": "west_east",
+      "representative_reason": "黄土高原与秦岭之间的盆地过渡环境"
+    },
+    {
+      "display_order": 9,
+      "city_id": "510100",
+      "city_name_zh": "成都",
+      "province_name_zh": "四川",
+      "latitude": 30.659462,
+      "longitude": 104.065735,
+      "terrain_zone": "四川盆地西部",
+      "climate_zone": "亚热带湿润",
+      "selection_axis": "terrain",
+      "representative_reason": "低风速、高湿和多云的盆地环境"
+    },
+    {
+      "display_order": 10,
+      "city_id": "500000",
+      "city_name_zh": "重庆",
+      "province_name_zh": "重庆",
+      "latitude": 29.533155,
+      "longitude": 106.504962,
+      "terrain_zone": "四川盆地东部山地",
+      "climate_zone": "亚热带湿润",
+      "selection_axis": "terrain",
+      "representative_reason": "山地盆地、夏季高温高湿，与成都形成盆地内部对照"
+    },
+    {
+      "display_order": 11,
+      "city_id": "530100",
+      "city_name_zh": "昆明",
+      "province_name_zh": "云南",
+      "latitude": 25.040609,
+      "longitude": 102.712251,
+      "terrain_zone": "云贵高原",
+      "climate_zone": "亚热带高原季风",
+      "selection_axis": "terrain",
+      "representative_reason": "低纬高原，年温差较小，补充高原温和气候"
+    },
+    {
+      "display_order": 12,
+      "city_id": "420100",
+      "city_name_zh": "武汉",
+      "province_name_zh": "湖北",
+      "latitude": 30.584355,
+      "longitude": 114.298572,
+      "terrain_zone": "长江中游平原",
+      "climate_zone": "亚热带季风",
+      "selection_axis": "north_south",
+      "representative_reason": "内陆长江流域冷暖季分明，并兼容项目原有基准"
+    },
+    {
+      "display_order": 13,
+      "city_id": "310000",
+      "city_name_zh": "上海",
+      "province_name_zh": "上海",
+      "latitude": 31.231706,
+      "longitude": 121.472644,
+      "terrain_zone": "长江三角洲",
+      "climate_zone": "亚热带季风",
+      "selection_axis": "west_east",
+      "representative_reason": "东部沿海和长三角湿润平原代表"
+    },
+    {
+      "display_order": 14,
+      "city_id": "350200",
+      "city_name_zh": "厦门",
+      "province_name_zh": "福建",
+      "latitude": 24.490474,
+      "longitude": 118.11022,
+      "terrain_zone": "东南沿海丘陵",
+      "climate_zone": "亚热带海洋性季风",
+      "selection_axis": "coastal",
+      "representative_reason": "东南沿海、多风高湿和海洋调节代表"
+    },
+    {
+      "display_order": 15,
+      "city_id": "440100",
+      "city_name_zh": "广州",
+      "province_name_zh": "广东",
+      "latitude": 23.125178,
+      "longitude": 113.280637,
+      "terrain_zone": "珠江三角洲",
+      "climate_zone": "南亚热带季风",
+      "selection_axis": "north_south",
+      "representative_reason": "长夏、高湿和珠三角城市群环境"
+    },
+    {
+      "display_order": 16,
+      "city_id": "460200",
+      "city_name_zh": "三亚",
+      "province_name_zh": "海南",
+      "latitude": 18.247872,
+      "longitude": 109.508268,
+      "terrain_zone": "热带海岛海岸",
+      "climate_zone": "热带季风",
+      "selection_axis": "north_south",
+      "representative_reason": "样本最南端，代表全年温暖湿润的热带海岛"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cuebuddy.cn/schemas/indoor-air-comfort-weather-2025-v1.json",
+  "title": "2025 representative China city monthly outdoor boundary data",
+  "type": "object",
+  "required": ["schema_version", "records"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "records": {
+      "type": "array",
+      "minItems": 192,
+      "maxItems": 192,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "city_id", "city_name_zh", "province_name_zh", "display_order",
+          "terrain_zone", "climate_zone",
+          "year", "month", "timezone", "temp_mean_c", "rh_mean_pct",
+          "pm25_mean_ug_m3", "pm10_mean_ug_m3", "wind_speed_mean_m_s",
+          "wind_dir_vector_deg", "coverage_pct", "data_kind", "weather_data_kind",
+          "air_quality_data_kind", "quality_flag",
+          "source_label", "source_refs"
+        ],
+        "properties": {
+          "city_id": { "type": "string", "pattern": "^[0-9]{6}$" },
+          "city_name_zh": { "type": "string", "minLength": 1 },
+          "province_name_zh": { "type": "string", "minLength": 1 },
+          "display_order": { "type": "integer", "minimum": 1, "maximum": 16 },
+          "terrain_zone": { "type": "string", "minLength": 1 },
+          "climate_zone": { "type": "string", "minLength": 1 },
+          "year": { "const": 2025 },
+          "month": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "timezone": { "const": "Asia/Shanghai" },
+          "temp_mean_c": { "type": "number", "minimum": -50, "maximum": 60 },
+          "rh_mean_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "pm25_mean_ug_m3": { "type": "number", "minimum": 0, "maximum": 5000 },
+          "pm10_mean_ug_m3": { "type": "number", "minimum": 0, "maximum": 10000 },
+          "wind_speed_mean_m_s": { "type": "number", "minimum": 0, "maximum": 60 },
+          "wind_dir_vector_deg": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+          "pressure_mean_hpa": { "type": ["number", "null"], "minimum": 300, "maximum": 1100 },
+          "coverage_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "data_kind": { "enum": ["reanalysis", "mixed_model_archive"] },
+          "weather_data_kind": { "const": "reanalysis" },
+          "air_quality_data_kind": { "enum": ["reanalysis", "forecast_archive"] },
+          "quality_flag": { "enum": ["reanalysis", "model_archive", "partial", "imputed"] },
+          "source_label": { "type": "string", "minLength": 1 },
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

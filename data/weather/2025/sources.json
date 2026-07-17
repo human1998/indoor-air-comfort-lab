@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.2.0",
+  "updated_at": "2026-07-17",
+  "dataset_policy": "Runtime weather fields are ERA5 reanalysis and runtime PM fields are CAMS Global forecast archives. Neither may be described as station observations or regulatory air-quality measurements, and the PM archive must not be described as EAC4 reanalysis.",
+  "redistribution_policy": "Raw API responses remain gitignored. Only the traceable derived 16-city monthly table is committed with source links and model limitations.",
+  "sources": [
+    {
+      "id": "open-meteo-era5-historical",
+      "delivery_provider": "Open-Meteo",
+      "upstream_authority": "Copernicus Climate Change Service / ECMWF",
+      "url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "upstream_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
+      "doi": "10.24381/cds.f17050d7",
+      "fields": ["temp_mean_c", "rh_mean_pct", "wind_speed_mean_m_s", "wind_dir_vector_deg", "pressure_mean_hpa"],
+      "method": "Open-Meteo archive API with models=era5 and nearest cell; arithmetic monthly mean from hourly temperature, RH, wind speed and surface pressure; wind direction from the mean hourly wind vector",
+      "access_status": "public API successfully retrieved on 2026-07-17",
+      "data_kind": "reanalysis"
+    },
+    {
+      "id": "open-meteo-cams-global-air-quality-archive",
+      "delivery_provider": "Open-Meteo",
+      "upstream_authority": "Copernicus Atmosphere Monitoring Service / ECMWF",
+      "url": "https://open-meteo.com/en/docs/air-quality-api",
+      "upstream_url": "https://ads.atmosphere.copernicus.eu/datasets/cams-global-atmospheric-composition-forecasts",
+      "fields": ["pm25_mean_ug_m3", "pm10_mean_ug_m3"],
+      "method": "Open-Meteo air-quality API with domains=cams_global and nearest cell; arithmetic monthly mean from the returned hourly PM series",
+      "access_status": "public API successfully retrieved on 2026-07-17",
+      "data_kind": "forecast_archive",
+      "limitations": [
+        "This source is the CAMS Global forecast archive, not CAMS EAC4 reanalysis and not a regulatory monitoring-station observation.",
+        "The global model grid cannot represent street-scale or district-scale pollution gradients.",
+        "Results are suitable for simulation boundary scenarios, not compliance assessment."
+      ]
+    },
+    {
+      "id": "direct-copernicus-era5-eac4-optional",
+      "authority": "Copernicus / ECMWF",
+      "weather_url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-monthly-means",
+      "air_quality_url": "https://ads.atmosphere.copernicus.eu/datasets/cams-global-reanalysis-eac4-monthly",
+      "access_status": "optional replacement path; personal CDS/ADS token and dataset-licence acceptance required",
+      "runtime_status": "not used by the current monthly.json"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "captured_at": "2026-07-17",
+  "purpose": "Freeze observed legacy behavior; this is not a correctness oracle.",
+  "active_app_sha1": "741279b895cdcdb0238d8f9773e7137c4ee87261",
+  "source_snapshot_sha1": "741279b895cdcdb0238d8f9773e7137c4ee87261",
+  "weather": {
+    "runtime_city": "武汉",
+    "runtime_month_count": 12,
+    "file_month_count": 12,
+    "runtime_file_values_match": false,
+    "manual_fields": ["windSpeed", "windDir"]
+  },
+  "architecture": {
+    "physics_entry_points": ["stepSimulation", "stepSimulationCore"],
+    "single_solver": false
+  },
+  "comfort_score": {
+    "weights": {
+      "pmv": 0.37,
+      "pm25": 0.23,
+      "co2": 0.18,
+      "humidity": 0.14,
+      "freshness": 0.08
+    },
+    "positive_pressure_bonus_max": 5.0
+  },
+  "known_correctness_gaps": [
+    "P0-01-duplicate-physics-engines",
+    "P0-02-relative-humidity-as-state",
+    "P0-03-air-only-thermal-capacitance",
+    "P0-04-free-fresh-air-tempering",
+    "P0-05-pressure-mass-balance-not-closed",
+    "P0-06-game-energy-not-actual-power",
+    "P0-07-sample-count-dependent-scoring",
+    "P0-08-scenario-parameters-do-not-match-labels",
+    "P0-09-pmv-validation-gate-contradiction"
+  ]
+}

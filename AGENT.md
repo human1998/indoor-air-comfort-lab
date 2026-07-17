@@ -125,3 +125,4 @@ Historical logs do not need bulk rewriting unless the old path would actively mi
 - Legacy duplicated source doc: `archive/legacy-docs/人体舒适度与空气质量温湿度评估模型-需求方案与落地框架.md`
 - Build scripts: `scripts/build/`
 - Validation scripts: `scripts/validation/`
+- Latest implementation log: `dev-logs/2026-07-17-codex-feature-onboarding-timeline-responsive-ui.md`

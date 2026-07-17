@@ -1,0 +1,1021 @@
+{
+  "schema_version": "1.0.0",
+  "freeze_date": "2026-07-17",
+  "status": "retained_history_not_used_by_weather_build",
+  "ranking_rule": "2025 nominal GDP descending; stable ordinal 1-100; source display ranks retained for ties",
+  "scope": "中国大陆地级及以上城市，含直辖市，不含港澳台",
+  "gdp_source": {
+    "publisher": "新浪财经转载城市进化论整理表",
+    "article_url": "https://finance.sina.com.cn/roll/2026-06-23/doc-inieitqz9871771.shtml",
+    "table_image_url": "https://n.sinaimg.cn/spider20260623/194/w1080h3114/20260623/f978-c473ecc8927715866c8b653eebefb701.png",
+    "underlying_authorities": "各地统计部门公开数据",
+    "limitation": "该表是公开汇总清单，不是国家统计局发布的统一TOP100表；GDP只用于冻结城市集合。"
+  },
+  "coordinate_source": {
+    "publisher": "Aliyun DataV administrative boundary mirror",
+    "url": "https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json",
+    "usage": "administrative code and frozen city-centre coordinate only"
+  },
+  "records": [
+    {
+      "city_id": "310000",
+      "city_name_zh": "上海",
+      "province_name_zh": "上海",
+      "gdp_rank_2025": 1,
+      "published_rank_2025": 1,
+      "gdp_2025_100m_cny": 56708.7,
+      "latitude": 31.231706,
+      "longitude": 121.472644
+    },
+    {
+      "city_id": "110000",
+      "city_name_zh": "北京",
+      "province_name_zh": "北京",
+      "gdp_rank_2025": 2,
+      "published_rank_2025": 2,
+      "gdp_2025_100m_cny": 52073.4,
+      "latitude": 39.904989,
+      "longitude": 116.405285
+    },
+    {
+      "city_id": "440300",
+      "city_name_zh": "深圳",
+      "province_name_zh": "广东",
+      "gdp_rank_2025": 3,
+      "published_rank_2025": 3,
+      "gdp_2025_100m_cny": 38731.8,
+      "latitude": 22.547,
+      "longitude": 114.085947
+    },
+    {
+      "city_id": "500000",
+      "city_name_zh": "重庆",
+      "province_name_zh": "重庆",
+      "gdp_rank_2025": 4,
+      "published_rank_2025": 4,
+      "gdp_2025_100m_cny": 33757.9,
+      "latitude": 29.533155,
+      "longitude": 106.504962
+    },
+    {
+      "city_id": "440100",
+      "city_name_zh": "广州",
+      "province_name_zh": "广东",
+      "gdp_rank_2025": 5,
+      "published_rank_2025": 5,
+      "gdp_2025_100m_cny": 32039.5,
+      "latitude": 23.125178,
+      "longitude": 113.280637
+    },
+    {
+      "city_id": "320500",
+      "city_name_zh": "苏州",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 6,
+      "published_rank_2025": 6,
+      "gdp_2025_100m_cny": 27695.1,
+      "latitude": 31.299379,
+      "longitude": 120.619585
+    },
+    {
+      "city_id": "510100",
+      "city_name_zh": "成都",
+      "province_name_zh": "四川",
+      "gdp_rank_2025": 7,
+      "published_rank_2025": 7,
+      "gdp_2025_100m_cny": 24763.6,
+      "latitude": 30.659462,
+      "longitude": 104.065735
+    },
+    {
+      "city_id": "330100",
+      "city_name_zh": "杭州",
+      "province_name_zh": "浙江",
+      "gdp_rank_2025": 8,
+      "published_rank_2025": 8,
+      "gdp_2025_100m_cny": 23011.0,
+      "latitude": 30.287459,
+      "longitude": 120.153576
+    },
+    {
+      "city_id": "420100",
+      "city_name_zh": "武汉",
+      "province_name_zh": "湖北",
+      "gdp_rank_2025": 9,
+      "published_rank_2025": 9,
+      "gdp_2025_100m_cny": 22147.4,
+      "latitude": 30.584355,
+      "longitude": 114.298572
+    },
+    {
+      "city_id": "320100",
+      "city_name_zh": "南京",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 10,
+      "published_rank_2025": 10,
+      "gdp_2025_100m_cny": 19428.8,
+      "latitude": 32.041544,
+      "longitude": 118.767413
+    },
+    {
+      "city_id": "330200",
+      "city_name_zh": "宁波",
+      "province_name_zh": "浙江",
+      "gdp_rank_2025": 11,
+      "published_rank_2025": 11,
+      "gdp_2025_100m_cny": 18715.7,
+      "latitude": 29.868388,
+      "longitude": 121.549792
+    },
+    {
+      "city_id": "120000",
+      "city_name_zh": "天津",
+      "province_name_zh": "天津",
+      "gdp_rank_2025": 12,
+      "published_rank_2025": 12,
+      "gdp_2025_100m_cny": 18539.8,
+      "latitude": 39.125596,
+      "longitude": 117.190182
+    },
+    {
+      "city_id": "370200",
+      "city_name_zh": "青岛",
+      "province_name_zh": "山东",
+      "gdp_rank_2025": 13,
+      "published_rank_2025": 13,
+      "gdp_2025_100m_cny": 17560.7,
+      "latitude": 36.082982,
+      "longitude": 120.355173
+    },
+    {
+      "city_id": "320200",
+      "city_name_zh": "无锡",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 14,
+      "published_rank_2025": 14,
+      "gdp_2025_100m_cny": 16773.9,
+      "latitude": 31.574729,
+      "longitude": 120.301663
+    },
+    {
+      "city_id": "430100",
+      "city_name_zh": "长沙",
+      "province_name_zh": "湖南",
+      "gdp_rank_2025": 15,
+      "published_rank_2025": 15,
+      "gdp_2025_100m_cny": 15737.8,
+      "latitude": 28.19409,
+      "longitude": 112.982279
+    },
+    {
+      "city_id": "410100",
+      "city_name_zh": "郑州",
+      "province_name_zh": "河南",
+      "gdp_rank_2025": 16,
+      "published_rank_2025": 16,
+      "gdp_2025_100m_cny": 15244.6,
+      "latitude": 34.757975,
+      "longitude": 113.665412
+    },
+    {
+      "city_id": "350100",
+      "city_name_zh": "福州",
+      "province_name_zh": "福建",
+      "gdp_rank_2025": 17,
+      "published_rank_2025": 17,
+      "gdp_2025_100m_cny": 15112.3,
+      "latitude": 26.075302,
+      "longitude": 119.306239
+    },
+    {
+      "city_id": "370100",
+      "city_name_zh": "济南",
+      "province_name_zh": "山东",
+      "gdp_rank_2025": 18,
+      "published_rank_2025": 18,
+      "gdp_2025_100m_cny": 14210.0,
+      "latitude": 36.675807,
+      "longitude": 117.000923
+    },
+    {
+      "city_id": "340100",
+      "city_name_zh": "合肥",
+      "province_name_zh": "安徽",
+      "gdp_rank_2025": 19,
+      "published_rank_2025": 18,
+      "gdp_2025_100m_cny": 14210.0,
+      "latitude": 31.86119,
+      "longitude": 117.283042
+    },
+    {
+      "city_id": "610100",
+      "city_name_zh": "西安",
+      "province_name_zh": "陕西",
+      "gdp_rank_2025": 20,
+      "published_rank_2025": 20,
+      "gdp_2025_100m_cny": 13902.7,
+      "latitude": 34.263161,
+      "longitude": 108.948024
+    },
+    {
+      "city_id": "350500",
+      "city_name_zh": "泉州",
+      "province_name_zh": "福建",
+      "gdp_rank_2025": 21,
+      "published_rank_2025": 21,
+      "gdp_2025_100m_cny": 13778.3,
+      "latitude": 24.908853,
+      "longitude": 118.589421
+    },
+    {
+      "city_id": "440600",
+      "city_name_zh": "佛山",
+      "province_name_zh": "广东",
+      "gdp_rank_2025": 22,
+      "published_rank_2025": 22,
+      "gdp_2025_100m_cny": 13157.4,
+      "latitude": 23.028762,
+      "longitude": 113.122717
+    },
+    {
+      "city_id": "320600",
+      "city_name_zh": "南通",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 23,
+      "published_rank_2025": 23,
+      "gdp_2025_100m_cny": 12801.5,
+      "latitude": 32.016212,
+      "longitude": 120.864608
+    },
+    {
+      "city_id": "441900",
+      "city_name_zh": "东莞",
+      "province_name_zh": "广东",
+      "gdp_rank_2025": 24,
+      "published_rank_2025": 24,
+      "gdp_2025_100m_cny": 12760.2,
+      "latitude": 23.046237,
+      "longitude": 113.746262
+    },
+    {
+      "city_id": "370600",
+      "city_name_zh": "烟台",
+      "province_name_zh": "山东",
+      "gdp_rank_2025": 25,
+      "published_rank_2025": 25,
+      "gdp_2025_100m_cny": 11351.0,
+      "latitude": 37.539297,
+      "longitude": 121.391382
+    },
+    {
+      "city_id": "320400",
+      "city_name_zh": "常州",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 26,
+      "published_rank_2025": 26,
+      "gdp_2025_100m_cny": 11158.7,
+      "latitude": 31.772752,
+      "longitude": 119.946973
+    },
+    {
+      "city_id": "130200",
+      "city_name_zh": "唐山",
+      "province_name_zh": "河北",
+      "gdp_rank_2025": 27,
+      "published_rank_2025": 27,
+      "gdp_2025_100m_cny": 10450.2,
+      "latitude": 39.635113,
+      "longitude": 118.175393
+    },
+    {
+      "city_id": "330300",
+      "city_name_zh": "温州",
+      "province_name_zh": "浙江",
+      "gdp_rank_2025": 28,
+      "published_rank_2025": 28,
+      "gdp_2025_100m_cny": 10213.9,
+      "latitude": 28.000575,
+      "longitude": 120.672111
+    },
+    {
+      "city_id": "210200",
+      "city_name_zh": "大连",
+      "province_name_zh": "辽宁",
+      "gdp_rank_2025": 29,
+      "published_rank_2025": 29,
+      "gdp_2025_100m_cny": 10002.1,
+      "latitude": 38.91459,
+      "longitude": 121.618622
+    },
+    {
+      "city_id": "320300",
+      "city_name_zh": "徐州",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 30,
+      "published_rank_2025": 30,
+      "gdp_2025_100m_cny": 9957.2,
+      "latitude": 34.261792,
+      "longitude": 117.184811
+    },
+    {
+      "city_id": "210100",
+      "city_name_zh": "沈阳",
+      "province_name_zh": "辽宁",
+      "gdp_rank_2025": 31,
+      "published_rank_2025": 31,
+      "gdp_2025_100m_cny": 9100.3,
+      "latitude": 41.796767,
+      "longitude": 123.429096
+    },
+    {
+      "city_id": "350200",
+      "city_name_zh": "厦门",
+      "province_name_zh": "福建",
+      "gdp_rank_2025": 32,
+      "published_rank_2025": 32,
+      "gdp_2025_100m_cny": 8980.4,
+      "latitude": 24.490474,
+      "longitude": 118.11022
+    },
+    {
+      "city_id": "330600",
+      "city_name_zh": "绍兴",
+      "province_name_zh": "浙江",
+      "gdp_rank_2025": 33,
+      "published_rank_2025": 33,
+      "gdp_2025_100m_cny": 8932.1,
+      "latitude": 29.997117,
+      "longitude": 120.582112
+    },
+    {
+      "city_id": "130100",
+      "city_name_zh": "石家庄",
+      "province_name_zh": "河北",
+      "gdp_rank_2025": 34,
+      "published_rank_2025": 34,
+      "gdp_2025_100m_cny": 8651.7,
+      "latitude": 38.045474,
+      "longitude": 114.502461
+    },
+    {
+      "city_id": "530100",
+      "city_name_zh": "昆明",
+      "province_name_zh": "云南",
+      "gdp_rank_2025": 35,
+      "published_rank_2025": 35,
+      "gdp_2025_100m_cny": 8637.5,
+      "latitude": 25.040609,
+      "longitude": 102.712251
+    },
+    {
+      "city_id": "370700",
+      "city_name_zh": "潍坊",
+      "province_name_zh": "山东",
+      "gdp_rank_2025": 36,
+      "published_rank_2025": 36,
+      "gdp_2025_100m_cny": 8587.4,
+      "latitude": 36.70925,
+      "longitude": 119.107078
+    },
+    {
+      "city_id": "360100",
+      "city_name_zh": "南昌",
+      "province_name_zh": "江西",
+      "gdp_rank_2025": 37,
+      "published_rank_2025": 37,
+      "gdp_2025_100m_cny": 8141.7,
+      "latitude": 28.676493,
+      "longitude": 115.892151
+    },
+    {
+      "city_id": "321000",
+      "city_name_zh": "扬州",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 38,
+      "published_rank_2025": 38,
+      "gdp_2025_100m_cny": 8056.8,
+      "latitude": 32.393159,
+      "longitude": 119.421003
+    },
+    {
+      "city_id": "320900",
+      "city_name_zh": "盐城",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 39,
+      "published_rank_2025": 39,
+      "gdp_2025_100m_cny": 8045.3,
+      "latitude": 33.377631,
+      "longitude": 120.139998
+    },
+    {
+      "city_id": "220100",
+      "city_name_zh": "长春",
+      "province_name_zh": "吉林",
+      "gdp_rank_2025": 40,
+      "published_rank_2025": 40,
+      "gdp_2025_100m_cny": 8005.6,
+      "latitude": 43.886841,
+      "longitude": 125.3245
+    },
+    {
+      "city_id": "330400",
+      "city_name_zh": "嘉兴",
+      "province_name_zh": "浙江",
+      "gdp_rank_2025": 41,
+      "published_rank_2025": 41,
+      "gdp_2025_100m_cny": 7851.1,
+      "latitude": 30.762653,
+      "longitude": 120.750865
+    },
+    {
+      "city_id": "610800",
+      "city_name_zh": "榆林",
+      "province_name_zh": "陕西",
+      "gdp_rank_2025": 42,
+      "published_rank_2025": 42,
+      "gdp_2025_100m_cny": 7501.1,
+      "latitude": 38.290162,
+      "longitude": 109.741193
+    },
+    {
+      "city_id": "330700",
+      "city_name_zh": "金华",
+      "province_name_zh": "浙江",
+      "gdp_rank_2025": 43,
+      "published_rank_2025": 43,
+      "gdp_2025_100m_cny": 7313.5,
+      "latitude": 29.089524,
+      "longitude": 119.649506
+    },
+    {
+      "city_id": "321200",
+      "city_name_zh": "泰州",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 44,
+      "published_rank_2025": 44,
+      "gdp_2025_100m_cny": 7255.6,
+      "latitude": 32.484882,
+      "longitude": 119.915176
+    },
+    {
+      "city_id": "331000",
+      "city_name_zh": "台州",
+      "province_name_zh": "浙江",
+      "gdp_rank_2025": 45,
+      "published_rank_2025": 45,
+      "gdp_2025_100m_cny": 7005.9,
+      "latitude": 28.661378,
+      "longitude": 121.428599
+    },
+    {
+      "city_id": "371300",
+      "city_name_zh": "临沂",
+      "province_name_zh": "山东",
+      "gdp_rank_2025": 46,
+      "published_rank_2025": 46,
+      "gdp_2025_100m_cny": 6862.2,
+      "latitude": 35.065282,
+      "longitude": 118.326443
+    },
+    {
+      "city_id": "420500",
+      "city_name_zh": "宜昌",
+      "province_name_zh": "湖北",
+      "gdp_rank_2025": 47,
+      "published_rank_2025": 47,
+      "gdp_2025_100m_cny": 6464.4,
+      "latitude": 30.702636,
+      "longitude": 111.290843
+    },
+    {
+      "city_id": "441300",
+      "city_name_zh": "惠州",
+      "province_name_zh": "广东",
+      "gdp_rank_2025": 48,
+      "published_rank_2025": 48,
+      "gdp_2025_100m_cny": 6363.7,
+      "latitude": 23.079404,
+      "longitude": 114.412599
+    },
+    {
+      "city_id": "450100",
+      "city_name_zh": "南宁",
+      "province_name_zh": "广西",
+      "gdp_rank_2025": 49,
+      "published_rank_2025": 49,
+      "gdp_2025_100m_cny": 6212.5,
+      "latitude": 22.82402,
+      "longitude": 108.320004
+    },
+    {
+      "city_id": "230100",
+      "city_name_zh": "哈尔滨",
+      "province_name_zh": "黑龙江",
+      "gdp_rank_2025": 50,
+      "published_rank_2025": 50,
+      "gdp_2025_100m_cny": 6188.5,
+      "latitude": 45.756967,
+      "longitude": 126.642464
+    },
+    {
+      "city_id": "410300",
+      "city_name_zh": "洛阳",
+      "province_name_zh": "河南",
+      "gdp_rank_2025": 51,
+      "published_rank_2025": 51,
+      "gdp_2025_100m_cny": 6164.5,
+      "latitude": 34.663041,
+      "longitude": 112.434468
+    },
+    {
+      "city_id": "350600",
+      "city_name_zh": "漳州",
+      "province_name_zh": "福建",
+      "gdp_rank_2025": 52,
+      "published_rank_2025": 52,
+      "gdp_2025_100m_cny": 6154.1,
+      "latitude": 24.510897,
+      "longitude": 117.661801
+    },
+    {
+      "city_id": "370800",
+      "city_name_zh": "济宁",
+      "province_name_zh": "山东",
+      "gdp_rank_2025": 53,
+      "published_rank_2025": 53,
+      "gdp_2025_100m_cny": 6128.0,
+      "latitude": 35.415393,
+      "longitude": 116.587245
+    },
+    {
+      "city_id": "150600",
+      "city_name_zh": "鄂尔多斯",
+      "province_name_zh": "内蒙古",
+      "gdp_rank_2025": 54,
+      "published_rank_2025": 54,
+      "gdp_2025_100m_cny": 6122.2,
+      "latitude": 39.817179,
+      "longitude": 109.99029
+    },
+    {
+      "city_id": "420600",
+      "city_name_zh": "襄阳",
+      "province_name_zh": "湖北",
+      "gdp_rank_2025": 55,
+      "published_rank_2025": 55,
+      "gdp_2025_100m_cny": 6113.9,
+      "latitude": 32.042426,
+      "longitude": 112.144146
+    },
+    {
+      "city_id": "520100",
+      "city_name_zh": "贵阳",
+      "province_name_zh": "贵州",
+      "gdp_rank_2025": 56,
+      "published_rank_2025": 56,
+      "gdp_2025_100m_cny": 6038.2,
+      "latitude": 26.578343,
+      "longitude": 106.713478
+    },
+    {
+      "city_id": "321100",
+      "city_name_zh": "镇江",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 57,
+      "published_rank_2025": 57,
+      "gdp_2025_100m_cny": 5736.8,
+      "latitude": 32.204402,
+      "longitude": 119.452753
+    },
+    {
+      "city_id": "320800",
+      "city_name_zh": "淮安",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 58,
+      "published_rank_2025": 58,
+      "gdp_2025_100m_cny": 5630.1,
+      "latitude": 33.597506,
+      "longitude": 119.021265
+    },
+    {
+      "city_id": "340200",
+      "city_name_zh": "芜湖",
+      "province_name_zh": "安徽",
+      "gdp_rank_2025": 59,
+      "published_rank_2025": 59,
+      "gdp_2025_100m_cny": 5402.7,
+      "latitude": 31.326319,
+      "longitude": 118.376451
+    },
+    {
+      "city_id": "430600",
+      "city_name_zh": "岳阳",
+      "province_name_zh": "湖南",
+      "gdp_rank_2025": 60,
+      "published_rank_2025": 60,
+      "gdp_2025_100m_cny": 5386.9,
+      "latitude": 29.37029,
+      "longitude": 113.132855
+    },
+    {
+      "city_id": "140100",
+      "city_name_zh": "太原",
+      "province_name_zh": "山西",
+      "gdp_rank_2025": 61,
+      "published_rank_2025": 61,
+      "gdp_2025_100m_cny": 5382.5,
+      "latitude": 37.857014,
+      "longitude": 112.549248
+    },
+    {
+      "city_id": "360700",
+      "city_name_zh": "赣州",
+      "province_name_zh": "江西",
+      "gdp_rank_2025": 62,
+      "published_rank_2025": 62,
+      "gdp_2025_100m_cny": 5221.3,
+      "latitude": 25.85097,
+      "longitude": 114.940278
+    },
+    {
+      "city_id": "520300",
+      "city_name_zh": "遵义",
+      "province_name_zh": "贵州",
+      "gdp_rank_2025": 63,
+      "published_rank_2025": 63,
+      "gdp_2025_100m_cny": 5206.1,
+      "latitude": 27.706626,
+      "longitude": 106.937265
+    },
+    {
+      "city_id": "411300",
+      "city_name_zh": "南阳",
+      "province_name_zh": "河南",
+      "gdp_rank_2025": 64,
+      "published_rank_2025": 64,
+      "gdp_2025_100m_cny": 5167.9,
+      "latitude": 32.999082,
+      "longitude": 112.540918
+    },
+    {
+      "city_id": "370300",
+      "city_name_zh": "淄博",
+      "province_name_zh": "山东",
+      "gdp_rank_2025": 65,
+      "published_rank_2025": 65,
+      "gdp_2025_100m_cny": 5088.9,
+      "latitude": 36.814939,
+      "longitude": 118.047648
+    },
+    {
+      "city_id": "321300",
+      "city_name_zh": "宿迁",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 66,
+      "published_rank_2025": 66,
+      "gdp_2025_100m_cny": 5026.6,
+      "latitude": 33.963008,
+      "longitude": 118.275162
+    },
+    {
+      "city_id": "130600",
+      "city_name_zh": "保定",
+      "province_name_zh": "河北",
+      "gdp_rank_2025": 67,
+      "published_rank_2025": 67,
+      "gdp_2025_100m_cny": 5002.5,
+      "latitude": 38.867657,
+      "longitude": 115.482331
+    },
+    {
+      "city_id": "371700",
+      "city_name_zh": "菏泽",
+      "province_name_zh": "山东",
+      "gdp_rank_2025": 68,
+      "published_rank_2025": 68,
+      "gdp_2025_100m_cny": 4937.4,
+      "latitude": 35.246531,
+      "longitude": 115.469381
+    },
+    {
+      "city_id": "130900",
+      "city_name_zh": "沧州",
+      "province_name_zh": "河北",
+      "gdp_rank_2025": 69,
+      "published_rank_2025": 69,
+      "gdp_2025_100m_cny": 4930.9,
+      "latitude": 38.310582,
+      "longitude": 116.857461
+    },
+    {
+      "city_id": "130400",
+      "city_name_zh": "邯郸",
+      "province_name_zh": "河北",
+      "gdp_rank_2025": 70,
+      "published_rank_2025": 70,
+      "gdp_2025_100m_cny": 4920.1,
+      "latitude": 36.612273,
+      "longitude": 114.490686
+    },
+    {
+      "city_id": "320700",
+      "city_name_zh": "连云港",
+      "province_name_zh": "江苏",
+      "gdp_rank_2025": 71,
+      "published_rank_2025": 71,
+      "gdp_2025_100m_cny": 4830.9,
+      "latitude": 34.600018,
+      "longitude": 119.178821
+    },
+    {
+      "city_id": "430700",
+      "city_name_zh": "常德",
+      "province_name_zh": "湖南",
+      "gdp_rank_2025": 72,
+      "published_rank_2025": 72,
+      "gdp_2025_100m_cny": 4770.9,
+      "latitude": 29.040225,
+      "longitude": 111.691347
+    },
+    {
+      "city_id": "150200",
+      "city_name_zh": "包头",
+      "province_name_zh": "内蒙古",
+      "gdp_rank_2025": 73,
+      "published_rank_2025": 73,
+      "gdp_2025_100m_cny": 4711.9,
+      "latitude": 40.658168,
+      "longitude": 109.840405
+    },
+    {
+      "city_id": "430400",
+      "city_name_zh": "衡阳",
+      "province_name_zh": "湖南",
+      "gdp_rank_2025": 74,
+      "published_rank_2025": 74,
+      "gdp_2025_100m_cny": 4689.6,
+      "latitude": 26.900358,
+      "longitude": 112.607693
+    },
+    {
+      "city_id": "650100",
+      "city_name_zh": "乌鲁木齐",
+      "province_name_zh": "新疆",
+      "gdp_rank_2025": 75,
+      "published_rank_2025": 75,
+      "gdp_2025_100m_cny": 4658.2,
+      "latitude": 43.792818,
+      "longitude": 87.617733
+    },
+    {
+      "city_id": "510700",
+      "city_name_zh": "绵阳",
+      "province_name_zh": "四川",
+      "gdp_rank_2025": 76,
+      "published_rank_2025": 76,
+      "gdp_2025_100m_cny": 4600.7,
+      "latitude": 31.46402,
+      "longitude": 104.741722
+    },
+    {
+      "city_id": "440400",
+      "city_name_zh": "珠海",
+      "province_name_zh": "广东",
+      "gdp_rank_2025": 77,
+      "published_rank_2025": 77,
+      "gdp_2025_100m_cny": 4573.1,
+      "latitude": 22.224979,
+      "longitude": 113.553986
+    },
+    {
+      "city_id": "370500",
+      "city_name_zh": "东营",
+      "province_name_zh": "山东",
+      "gdp_rank_2025": 78,
+      "published_rank_2025": 78,
+      "gdp_2025_100m_cny": 4502.7,
+      "latitude": 37.434564,
+      "longitude": 118.66471
+    },
+    {
+      "city_id": "330500",
+      "city_name_zh": "湖州",
+      "province_name_zh": "浙江",
+      "gdp_rank_2025": 79,
+      "published_rank_2025": 79,
+      "gdp_2025_100m_cny": 4452.9,
+      "latitude": 30.867198,
+      "longitude": 120.102398
+    },
+    {
+      "city_id": "440700",
+      "city_name_zh": "江门",
+      "province_name_zh": "广东",
+      "gdp_rank_2025": 80,
+      "published_rank_2025": 80,
+      "gdp_2025_100m_cny": 4293.9,
+      "latitude": 22.590431,
+      "longitude": 113.094942
+    },
+    {
+      "city_id": "150100",
+      "city_name_zh": "呼和浩特",
+      "province_name_zh": "内蒙古",
+      "gdp_rank_2025": 81,
+      "published_rank_2025": 81,
+      "gdp_2025_100m_cny": 4278.3,
+      "latitude": 40.818311,
+      "longitude": 111.670801
+    },
+    {
+      "city_id": "442000",
+      "city_name_zh": "中山",
+      "province_name_zh": "广东",
+      "gdp_rank_2025": 82,
+      "published_rank_2025": 82,
+      "gdp_2025_100m_cny": 4260.6,
+      "latitude": 22.521113,
+      "longitude": 113.382391
+    },
+    {
+      "city_id": "350900",
+      "city_name_zh": "宁德",
+      "province_name_zh": "福建",
+      "gdp_rank_2025": 83,
+      "published_rank_2025": 83,
+      "gdp_2025_100m_cny": 4251.7,
+      "latitude": 26.65924,
+      "longitude": 119.527082
+    },
+    {
+      "city_id": "360400",
+      "city_name_zh": "九江",
+      "province_name_zh": "江西",
+      "gdp_rank_2025": 84,
+      "published_rank_2025": 84,
+      "gdp_2025_100m_cny": 4246.5,
+      "latitude": 29.712034,
+      "longitude": 115.992811
+    },
+    {
+      "city_id": "341100",
+      "city_name_zh": "滁州",
+      "province_name_zh": "安徽",
+      "gdp_rank_2025": 85,
+      "published_rank_2025": 85,
+      "gdp_2025_100m_cny": 4221.1,
+      "latitude": 32.303627,
+      "longitude": 118.316264
+    },
+    {
+      "city_id": "371400",
+      "city_name_zh": "德州",
+      "province_name_zh": "山东",
+      "gdp_rank_2025": 86,
+      "published_rank_2025": 86,
+      "gdp_2025_100m_cny": 4214.6,
+      "latitude": 37.453968,
+      "longitude": 116.307428
+    },
+    {
+      "city_id": "511500",
+      "city_name_zh": "宜宾",
+      "province_name_zh": "四川",
+      "gdp_rank_2025": 87,
+      "published_rank_2025": 87,
+      "gdp_2025_100m_cny": 4134.7,
+      "latitude": 28.760189,
+      "longitude": 104.630825
+    },
+    {
+      "city_id": "440900",
+      "city_name_zh": "茂名",
+      "province_name_zh": "广东",
+      "gdp_rank_2025": 88,
+      "published_rank_2025": 88,
+      "gdp_2025_100m_cny": 4106.4,
+      "latitude": 21.659751,
+      "longitude": 110.919229
+    },
+    {
+      "city_id": "430200",
+      "city_name_zh": "株洲",
+      "province_name_zh": "湖南",
+      "gdp_rank_2025": 89,
+      "published_rank_2025": 89,
+      "gdp_2025_100m_cny": 4063.5,
+      "latitude": 27.835806,
+      "longitude": 113.151737
+    },
+    {
+      "city_id": "131000",
+      "city_name_zh": "廊坊",
+      "province_name_zh": "河北",
+      "gdp_rank_2025": 90,
+      "published_rank_2025": 90,
+      "gdp_2025_100m_cny": 4040.5,
+      "latitude": 39.523927,
+      "longitude": 116.704441
+    },
+    {
+      "city_id": "440800",
+      "city_name_zh": "湛江",
+      "province_name_zh": "广东",
+      "gdp_rank_2025": 91,
+      "published_rank_2025": 91,
+      "gdp_2025_100m_cny": 3952.9,
+      "latitude": 21.274898,
+      "longitude": 110.364977
+    },
+    {
+      "city_id": "361100",
+      "city_name_zh": "上饶",
+      "province_name_zh": "江西",
+      "gdp_rank_2025": 92,
+      "published_rank_2025": 92,
+      "gdp_2025_100m_cny": 3935.9,
+      "latitude": 28.44442,
+      "longitude": 117.971185
+    },
+    {
+      "city_id": "360900",
+      "city_name_zh": "宜春",
+      "province_name_zh": "江西",
+      "gdp_rank_2025": 93,
+      "published_rank_2025": 93,
+      "gdp_2025_100m_cny": 3930.2,
+      "latitude": 27.8043,
+      "longitude": 114.391136
+    },
+    {
+      "city_id": "620100",
+      "city_name_zh": "兰州",
+      "province_name_zh": "甘肃",
+      "gdp_rank_2025": 94,
+      "published_rank_2025": 94,
+      "gdp_2025_100m_cny": 3903.6,
+      "latitude": 36.058039,
+      "longitude": 103.823557
+    },
+    {
+      "city_id": "371000",
+      "city_name_zh": "威海",
+      "province_name_zh": "山东",
+      "gdp_rank_2025": 95,
+      "published_rank_2025": 95,
+      "gdp_2025_100m_cny": 3896.1,
+      "latitude": 37.509691,
+      "longitude": 122.116394
+    },
+    {
+      "city_id": "411600",
+      "city_name_zh": "周口",
+      "province_name_zh": "河南",
+      "gdp_rank_2025": 96,
+      "published_rank_2025": 96,
+      "gdp_2025_100m_cny": 3810.8,
+      "latitude": 33.620357,
+      "longitude": 114.649653
+    },
+    {
+      "city_id": "370900",
+      "city_name_zh": "泰安",
+      "province_name_zh": "山东",
+      "gdp_rank_2025": 97,
+      "published_rank_2025": 97,
+      "gdp_2025_100m_cny": 3803.5,
+      "latitude": 36.194968,
+      "longitude": 117.129063
+    },
+    {
+      "city_id": "530300",
+      "city_name_zh": "曲靖",
+      "province_name_zh": "云南",
+      "gdp_rank_2025": 98,
+      "published_rank_2025": 98,
+      "gdp_2025_100m_cny": 3777.6,
+      "latitude": 25.501557,
+      "longitude": 103.797851
+    },
+    {
+      "city_id": "341200",
+      "city_name_zh": "阜阳",
+      "province_name_zh": "安徽",
+      "gdp_rank_2025": 99,
+      "published_rank_2025": 98,
+      "gdp_2025_100m_cny": 3777.6,
+      "latitude": 32.896969,
+      "longitude": 115.819729
+    },
+    {
+      "city_id": "421000",
+      "city_name_zh": "荆州",
+      "province_name_zh": "湖北",
+      "gdp_rank_2025": 100,
+      "published_rank_2025": 100,
+      "gdp_2025_100m_cny": 3712.3,
+      "latitude": 30.326857,
+      "longitude": 112.23813
+    }
+  ]
+}

@@ -151,7 +151,19 @@ Step 5: 在 AGENT.md 的当日工作记录中附上日志链接
 
 | 日期 | 文件 | 内容简述 |
 |------|------|---------|
-| *(待开发时自动生成)* | | |
+| 2026-07-17 | `2026-07-17-codex-feature-onboarding-timeline-responsive-ui.md` | 一屏引导、只读全过程时间线回放、游戏字号/卡片与手机/平板响应式优化 |
+| 2026-07-17 | `2026-07-17-codex-validation-release-readiness-phase6a.md` | Phase 6A：自包含发布物、触控/键盘/无障碍收口、真实 Chrome 桌面/移动端发布门禁与外部实机边界 |
+| 2026-07-17 | `2026-07-17-codex-feature-game-feedback-phase5e.md` | Phase 5E：15/60分钟操作后相关变化、全过程行为成就证据与公平性边界；Phase 5完成 |
+| 2026-07-17 | `2026-07-17-codex-feature-game-events-phase5d.md` | Phase 5D：确定性场景事件、运行时数据源隔离、能耗/峰值预算HUD与结算披露 |
+| 2026-07-17 | `2026-07-17-codex-feature-game-decisions-phase5c.md` | Phase 5C：互动决策点、运行中设备动作、动作审计日志和快速模式兼容 |
+| 2026-07-17 | `2026-07-17-codex-refactor-gameplay-phase5ab.md` | Phase 5A/B：场景真实性、游戏基线恢复、有效预览和长周期自适应批处理 |
+| 2026-07-17 | `2026-07-17-codex-feature-onboarding-phase4.md` | Phase 4：首次使用引导、永久帮助入口、键盘/移动端可用性及真实浏览器验证；Phase 5审计完成 |
+| 2026-07-17 | `2026-07-17-codex-refactor-scoring-phase3.md` | Phase 3：沙盘/游戏显式评分档案、时长加权、面积能耗归一和严重暴露安全门控 |
+| 2026-07-17 | `2026-07-17-codex-refactor-pressure-network-phase2c.md` | Phase 2C：多开口风压/热压网络、设备显热回注及真实应用轨迹验证；Phase 2完成 |
+| 2026-07-17 | `2026-07-17-codex-feature-physics-phase2b.md` | 系统升级 Phase 2B：净化器全链路、动态解析验证、刷新率无关时钟与高风速 PMV 稳定性；Phase 2约85% |
+| 2026-07-17 | `2026-07-17-codex-refactor-physics-phase2a.md` | 系统升级 Phase 2A：统一沙盘/游戏求解器，加入含湿量、闭合流量、有效热容量与实际设备功率；Phase 2约65% |
+| 2026-07-17 | `2026-07-17-codex-feature-weather-boundary-phase1.md` | 系统升级 Phase 1 完成：16城×12月数据、手动边界、公开 API 链路、混合模型来源披露及浏览器验证 |
+| 2026-07-17 | `2026-07-17-codex-validation-phase0-baseline.md` | 系统升级 Phase 0：冻结旧行为并建立气象、物理、评分和 PMV 自动验证门禁 |
 
 ---
 

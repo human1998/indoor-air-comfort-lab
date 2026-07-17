@@ -28,23 +28,23 @@ Built for: HVAC learners, building science enthusiasts, indoor environment resea
 |----------|-----------------|
 | **Thermal Comfort** | PMV (Predicted Mean Vote) using full Fanger equation (ISO 7730:2005), PPD, clothing insulation (clo), metabolic rate (met) |
 | **Air Quality** | PM1.0 / PM2.5 / PM10 with size-dependent Stokes settling, CO₂ accumulation & dilution, TVOC emission & decay |
-| **Humidity** | Dynamic relative humidity with human moisture source, fresh-air input, and natural attenuation |
-| **Pressure & Airflow** | Indoor-outdoor pressure differential, Bernoulli wind pressure, stack effect (thermal buoyancy), natural infiltration |
-| **Wall Physics** | Wall thermal conduction (indoor↔outdoor), temperature-driven natural convection |
+| **Humidity** | Conserved humidity ratio with RH derived from temperature/pressure, human moisture, ERV exchange, AC dehumidification, and saturation condensation |
+| **Pressure & Airflow** | Wind/stack pressure network solved by flow-balance bisection, opposing-facade crossflow, single-opening exchange, closed supply/exhaust/relief ledger, adjacent-room mixing, and natural infiltration |
+| **Wall Physics** | Wall conduction plus configurable effective room thermal mass and stable exponential integration |
 | **Particle Behavior** | Multi-size particle system, 20×15 deposition heatmap, PM10 resuspension by local wind speed |
-| **Outdoor Environment** | 12-month Wuhan seasonal weather, wind direction/velocity arrows, wind compass, outdoor PM visualization |
-| **Climate Control** | Split AC with thermostat & dehumidification, fresh-air system (ERV), air purifier (H13 filter), circulation fan (360°), desk fan (±45° oscillation) |
+| **Outdoor Environment** | 16 representative Chinese cities × 12 months of 2025 model archives, manual weather boundaries, wind direction/velocity arrows, wind compass, outdoor PM visualization |
+| **Climate Control** | Split AC with thermostat/dehumidification and COP-based electrical power, filtered fresh-air system (ERV), circulation fan (360°), desk fan (±45° oscillation) |
 | **Openings** | Windows, doors, internal doors with adjacent-room mixing, natural exchange even at zero pressure differential |
 
 ### UI & Interaction
 
 - **6-metric HUD dashboard**: PM2.5, temperature, pressure, humidity, CO₂/TVOC, PMV — with color-coded threshold alerts
-- **Comfort Score**: 0–100 composite score (PMV 37% + PM2.5 23% + CO₂ 18% + Humidity 14% + Freshness 8%), with 5-tier badge (Excellent → Terrible)
+- **Model Composite Score**: explicit sandbox snapshot profile (thermal 35% + PM2.5 25% + CO₂ 20% + humidity 10% + TVOC 10%), with no pressure bonus or duplicate freshness weighting
 - **Intelligent Suggestions**: 10+ rule categories with 3 severity levels, refreshed every 500ms
 - **8 Scenario Presets**: Wuhan Summer Study, Winter Study, Plum Rain Season, Spring/Fall, Summer Bedroom Night, Positive Pressure Demo, Purifier+Circulator, Extreme Pollution Day
 - **24-Hour Time System**: Day/night temperature & humidity curves (±4°C / ±10%RH), 1×/10×/60× speed, pause
 - **Save / Load**: Full state serialization to localStorage, named saves, 20-slot limit
-- **Manual Recording**: Configurable sample intervals, 17-metric snapshots, summary statistics, trend indicators, CSV export (UTF-8 BOM, Excel-compatible)
+- **Manual Recording**: Configurable sample intervals, extended physics/device snapshots, summary statistics, trend indicators, CSV export (UTF-8 BOM, Excel-compatible)
 - **Mobile Responsive**: 3 breakpoints (<768 / 768-1024 / 1025+), drawer sidebar, touch-friendly controls
 - **Layer Toggles**: Particle trails, deposition heatmap, outdoor wind arrows, wind compass
 
@@ -52,10 +52,11 @@ Built for: HVAC learners, building science enthusiasts, indoor environment resea
 
 - **6 Challenge Scenarios**: from easy (Spring Day Ventilation) to expert (Extreme Pollution Survival)
 - **3 Duration Options**: 24 hours / 1 week / 1 month simulated time
-- **6-Dimensional Scoring**: Air Quality + Thermal Comfort + Humidity + CO₂ + Pressure + Energy Use
+- **Duration-Weighted Scoring**: thermal comfort + air health + humidity + stability + area-normalized energy, plus an independent severe-exposure safety gate
 - **6 Ranks**: S+ through F, with cumulative XP progression
 - **6 Achievements**: unlock badges for mastering different environmental domains
 - **Accelerated Simulation**: fast-forward through days of game time
+- **Timeline Playback**: play, pause, scrub, step, change speed, and jump to event/action markers while all environment, device, power, and energy cards follow the cursor
 - **Report Card**: detailed post-game breakdown of every scored dimension
 
 ## Quick Start
@@ -87,10 +88,12 @@ python3 -m http.server 8080
 
 ### Requirements
 
-- A modern browser (Chrome 90+, Firefox 90+, Safari 14+, Edge 90+)
+- A modern browser (Chrome/Edge 102+, Firefox 100+, Safari 15.5+)
 - No dependencies, no build step, no npm install — just HTML, CSS, and vanilla JavaScript
 
 ## Usage
+
+On the first visit, a one-screen guide explains the shortest path—choose an environment, adjust devices, then watch the data—and lets the user enter either the sandbox or a challenge immediately. Use the permanent **“?”** button beside the mode tabs to replay it later; replaying the guide does not alter the current sandbox or game state.
 
 ### Sandbox Mode
 
@@ -105,10 +108,24 @@ python3 -m http.server 8080
 ### Game Mode
 
 1. Click the **🎮 Game Mode** button to switch modes
-2. Select a scenario and duration
+2. Select a scenario and duration; the preview shows the effective city, month, occupancy, and devices
 3. Adjust your indoor environment controls to maximize the comfort score
 4. Survive the challenge and earn your rank
 5. View your report card and unlock achievements
+
+Each challenge freezes the current sandbox as a baseline. Cancel, return to the sandbox, or choose “Again” to restore that baseline so attempts cannot leak state into each other. The 24-hour, one-week, and one-month runs use adaptive fast-forward steps.
+
+Each scenario also has a deterministic disturbance and explicit energy/peak-power budgets. Event effects are applied only to the runtime copy of the outdoor boundary and are labelled **game disturbance**, so ERA5/CAMS source records remain unchanged and are not presented as observed weather.
+
+Three run styles are available:
+
+- **Interactive Decisions** pauses at 25%, 50%, and 75%, allowing AC, temperature, window, fresh-air, and purifier changes before continuing. The result includes a strategy timeline.
+- **Fast Simulation** completes the horizon without checkpoints for rapid configuration comparisons.
+- **Timeline Playback** completes the same read-only trajectory, then opens a responsive playback workspace. Play, pause, scrub, step between samples, choose 0.5×/1×/2×, or jump to deterministic event/action markers while temperature, humidity, CO₂, PM2.5, TVOC, PMV/PPD, device state, power, and cumulative energy update together. Scrubbing never writes back to the live sandbox or changes scoring.
+
+On phones, the HUD keeps the four primary readings visible, secondary readings remain available through the score summary, suggestions collapse into a 44 px control, and the timeline becomes a full-screen vertical workspace. On tablets, the sidebar uses a drawer so the canvas is not permanently narrowed.
+
+Every effective in-run action receives 15- and 60-simulated-minute follow-up observations for temperature, humidity, CO₂, PM2.5, and incremental energy. These are labelled as associated changes—not strict causal effects—because weather, scenario events, and other controls may change during the same window. Achievements use full-run duration, safety, energy, event, and effective-action evidence instead of the final device state.
 
 ### Data Export
 
@@ -144,13 +161,14 @@ python3 -m http.server 8080
 
 | Model | Method | Reference |
 |-------|--------|-----------|
-| PMV/PPD | Full Fanger equation with t_cl damping iteration (150 steps) | ISO 7730:2005 |
+| PMV/PPD | Full Fanger equation with bounded bisection solution for clothing-surface temperature | ISO 7730:2005 |
 | PM1.0/2.5/10 | Size-dependent Stokes settling + resuspension threshold | Hinds (1999) |
 | CO₂ | Human metabolic emission + fresh-air dilution | ASHRAE 62.1 |
 | TVOC | Material off-gassing + bio-effluents + natural decay | Empirical |
-| Heat Transfer | Wall conduction + natural convection + stack effect | Building physics |
-| Wind Pressure | Bernoulli equation with Cp coefficients (±0.8/-0.5) | ASHRAE Handbook |
-| Stack Effect | ΔP = ρ·g·h·ΔT/T (thermal buoyancy) | Standard model |
+| Heat Transfer | Single-zone effective thermal mass + wall/ventilation conductance + exponential integration | Building physics |
+| Wind Pressure | Bernoulli dynamic pressure, windward/leeward Cp (+0.60/-0.30), and zone-pressure bisection | ASHRAE Handbook |
+| Stack Effect | Opening-height buoyancy pressure coupled into the same airflow network | Standard model |
+| Scoring | Explicit sandbox/game profiles, duration weighting, area-normalized energy, and severe-exposure safety gate | Product model |
 
 ## Project Structure
 
@@ -180,12 +198,43 @@ python3 -m http.server 8080
 │   └── legacy-docs/        # Superseded documents
 ├── papers/                 # Standards & research references
 ├── data/
-│   ├── weather/            # Wuhan climate data (JSON)
+│   ├── weather/            # Legacy Wuhan data + 2025 representative-city weather schema
+│   ├── geography/          # Frozen representative-city terrain/climate manifest
+│   ├── economy/            # Superseded GDP TOP100 planning records
 │   └── sensors/            # Sensor protocol docs
 └── assets/                 # Static assets
 ```
 
 For detailed placement rules, see [REPO-STRUCTURE.md](docs/REPO-STRUCTURE.md).
+
+## Validation
+
+Phase 0 maintains separate validation lanes so historical behavior is never mistaken for physical correctness:
+
+```bash
+# Frozen legacy behavior + PMV gate + independent physics/scoring invariants
+python3 scripts/validation/run_validation.py --profile phase0
+
+# Phase 1 city/manual weather UI and provenance fields
+python3 scripts/validation/run_validation.py --profile phase1-ui
+
+# Phase 4 onboarding static checks and real-Chrome workflow
+python3 scripts/validation/run_validation.py --profile phase4-ui
+
+# Phase 5 scenario truth, decisions, events, feedback, and timeline playback
+python3 scripts/validation/run_validation.py --profile phase5-game
+
+# Final target integration for weather, physics, and scoring
+python3 scripts/validation/run_validation.py --profile target
+
+# Real Chrome trajectories for physics, scoring, game behavior, and timeline playback
+python3 scripts/validation/run_validation.py --profile browser
+
+# Self-contained artifact, release metadata, and desktop/mobile Chrome smoke
+python3 scripts/validation/run_validation.py --profile release
+```
+
+The legacy fixture is descriptive, not normative. Target validators must become green as each implementation phase lands.
 
 ## Contributing
 
@@ -205,7 +254,7 @@ Contributions are welcome! This project is designed for AI-human collaboration �
 
 ### Guidelines
 
-- Keep the app as a **single self-contained HTML file** — no external JS dependencies
+- Keep the delivered app as a **single self-contained HTML file**. Tailwind utilities are compiled and embedded by `scripts/build/embed_tailwind_css.py`; no styling runtime is fetched when the app opens.
 - All threshold values go in the `const C` object at the top of the JS section — no hardcoded magic numbers
 - New HTML experiments go to `archive/prototypes/`, not the root
 - Build/validation scripts go to `scripts/build/` or `scripts/validation/`, never the root
@@ -219,7 +268,7 @@ See [docs/changelog.md](docs/changelog.md) for the full version history.
 - **v1.0** (2026-06): Initial demo — Canvas particles, fan airflow cone, PM2.5, Wuhan weather
 - **v2.x** (2026-07): Humidity, PMV/PPD, CO₂, oscillating fans, 24h time, suggestions, save/load, recording, multi-size particles, heatmap, presets, comfort score, mobile, TVOC, outdoor wind
 - **v3.0** (2026-07): Wall thermal conduction, split AC component, stack effect, natural infiltration, temperature-driven flow velocity
-- **v4.0-alpha** (2026-07): Game Mode MVP — 6 scenarios, 6-dimension scoring, 6 ranks, 6 achievements, accelerated simulation, report card
+- **v4.0-alpha** (2026-07): 16-city climate boundary, unified physics/scoring, onboarding, 6 deterministic game scenarios, decisions, budgets, evidence achievements, and 15/60-minute action feedback
 
 ## License
 
