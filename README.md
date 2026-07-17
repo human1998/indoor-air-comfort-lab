@@ -193,6 +193,9 @@ Every effective in-run action receives 15- and 60-simulated-minute follow-up obs
 ├── scripts/
 │   ├── build/              # Build & patch scripts (Python)
 │   └── validation/         # Model verification scripts
+├── src/
+│   ├── app/                # Home/multi-zone source modules embedded at build time
+│   └── platform/           # Optional platform adapters such as bilibili Toy
 ├── archive/
 │   ├── prototypes/         # Inactive experiments
 │   └── legacy-docs/        # Superseded documents
@@ -202,7 +205,7 @@ Every effective in-run action receives 15- and 60-simulated-minute follow-up obs
 │   ├── geography/          # Frozen representative-city terrain/climate manifest
 │   ├── economy/            # Superseded GDP TOP100 planning records
 │   └── sensors/            # Sensor protocol docs
-└── assets/                 # Static assets
+└── assets/                 # Static assets and bilibili Toy covers
 ```
 
 For detailed placement rules, see [REPO-STRUCTURE.md](docs/REPO-STRUCTURE.md).

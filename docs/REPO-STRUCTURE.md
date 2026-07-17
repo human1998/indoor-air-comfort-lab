@@ -20,6 +20,8 @@ This file is the durable path map for AI tools and future contributors.
 | `web/v2-comfort/` | current generation history | you create backups or historical snapshots related to the active line |
 | `scripts/build/` | build and patch scripts | the file transforms, patches, or assembles HTML versions |
 | `scripts/validation/` | validation scripts | the file checks PMV, physics, scoring, or model correctness |
+| `src/app/` | application source modules | the module owns home, room, multi-zone, or other build-time app behavior |
+| `src/platform/` | optional platform adapters | the module integrates a host platform without making the core app depend on it |
 | `docs/` | stable repo docs | the file explains structure, changelog, rules, or product docs |
 | `dev-plans/` | planning records | the file is a request, decision, scope change, or feedback note |
 | `dev-logs/` | implementation records | the file explains a code change, bugfix, verification, or handoff |
@@ -64,3 +66,5 @@ Do not place new scripts, prototypes, duplicate docs, or temporary exports in th
 - New HTML snapshots: `web/v2-comfort/v{version}-{slug}.html`
 - New build scripts: `scripts/build/{purpose}.py`
 - New validation scripts: `scripts/validation/{purpose}.py`
+- New application modules: `src/app/{purpose}.js`
+- New optional host adapters: `src/platform/{platform}.js`

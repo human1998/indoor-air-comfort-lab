@@ -151,6 +151,7 @@ Step 5: 在 AGENT.md 的当日工作记录中附上日志链接
 
 | 日期 | 文件 | 内容简述 |
 |------|------|---------|
+| 2026-07-17 | `2026-07-17-codex-feature-responsive-home-toy.md` | 手机/iPad HUD 非遮挡布局、HomeModel、多区压力/污染物输运、ToyBridge、云档与发布 ZIP |
 | 2026-07-17 | `2026-07-17-codex-feature-onboarding-timeline-responsive-ui.md` | 一屏引导、只读全过程时间线回放、游戏字号/卡片与手机/平板响应式优化 |
 | 2026-07-17 | `2026-07-17-codex-validation-release-readiness-phase6a.md` | Phase 6A：自包含发布物、触控/键盘/无障碍收口、真实 Chrome 桌面/移动端发布门禁与外部实机边界 |
 | 2026-07-17 | `2026-07-17-codex-feature-game-feedback-phase5e.md` | Phase 5E：15/60分钟操作后相关变化、全过程行为成就证据与公平性边界；Phase 5完成 |

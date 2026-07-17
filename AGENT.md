@@ -31,7 +31,7 @@ Allowed in root:
 - `AGENT.md`
 - `index.html`
 - `.gitignore`
-- high-level directories such as `web/`, `docs/`, `scripts/`, `archive/`, `data/`, `assets/`
+- high-level directories such as `web/`, `docs/`, `scripts/`, `src/`, `archive/`, `data/`, `assets/`
 
 Not allowed in root:
 
@@ -53,6 +53,8 @@ If a new file does not fit clearly, create a folder under `scripts/`, `docs/`, o
 | `web/v2-comfort/` | current generation history | keep active-line version snapshots and backups here |
 | `scripts/build/` | build and patch scripts | all build helpers go here |
 | `scripts/validation/` | validation scripts | PMV or physics verification scripts go here |
+| `src/app/` | build-time app modules | home, room and multi-zone source lives here before embedding |
+| `src/platform/` | optional host adapters | platform SDKs must degrade without breaking the core app |
 | `docs/` | stable project documentation | repo structure, changelog, PRD, collaboration docs |
 | `dev-plans/` | planning and requirement records | decision, request, feedback, scope docs only |
 | `dev-logs/` | implementation records | technical change logs, bugfix logs, handoff notes |
@@ -125,4 +127,6 @@ Historical logs do not need bulk rewriting unless the old path would actively mi
 - Legacy duplicated source doc: `archive/legacy-docs/人体舒适度与空气质量温湿度评估模型-需求方案与落地框架.md`
 - Build scripts: `scripts/build/`
 - Validation scripts: `scripts/validation/`
-- Latest implementation log: `dev-logs/2026-07-17-codex-feature-onboarding-timeline-responsive-ui.md`
+- Application modules: `src/app/`
+- Platform adapters: `src/platform/`
+- Latest implementation log: `dev-logs/2026-07-17-codex-feature-responsive-home-toy.md`

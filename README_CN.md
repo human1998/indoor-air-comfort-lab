@@ -193,6 +193,9 @@ python3 -m http.server 8080
 ├── scripts/
 │   ├── build/              # 构建与补丁脚本（Python）
 │   └── validation/         # 模型验证脚本
+├── src/
+│   ├── app/                # 构建时内嵌的户型/多区源模块
+│   └── platform/           # bilibili Toy 等可选平台适配层
 ├── archive/
 │   ├── prototypes/         # 历史原型
 │   └── legacy-docs/        # 已被替代的旧文档
@@ -202,7 +205,7 @@ python3 -m http.server 8080
 │   ├── geography/          # 已冻结代表城市地形/气候清单
 │   ├── economy/            # 已被替代的 GDP TOP100 规划资料
 │   └── sensors/            # 传感器协议文档
-└── assets/                 # 静态资源
+└── assets/                 # 静态资源与 bilibili Toy 封面
 ```
 
 详细的文件放置规则参见 [REPO-STRUCTURE.md](docs/REPO-STRUCTURE.md)。

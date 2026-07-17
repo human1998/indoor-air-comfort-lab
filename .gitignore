@@ -4,3 +4,5 @@ __pycache__/
 *.py[cod]
 data/weather/2025/raw/
 data/weather/2025/raw-open-meteo/
+dist/
+*.zip

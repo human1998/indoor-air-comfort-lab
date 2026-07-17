@@ -83,6 +83,8 @@ def main() -> int:
         jobs = [
             ("release readiness static gates", "validate_release_readiness.py"),
             ("release desktop/mobile real-Chrome smoke", "validate_release_browser.py"),
+            ("responsive HUD and multi-room real-Chrome integration", "validate_home_lab_browser.py"),
+            ("bilibili Toy package gate", "../build/build_bilibili_toy.py"),
         ]
 
     failures = sum(run(label, *command) != 0 for label, *command in jobs)
